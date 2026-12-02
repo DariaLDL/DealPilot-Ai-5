@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "DealPilot AI"
+description = "Русскоязычная SaaS-панель для российских B2B-компаний: изучайте демо-закупки, фильтруйте возможности и прозрачно оценивайте соответствие профилю вашей компании."
+version = "1.0.0"
+id = "artifacts/dealpilot-ai"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22601
+
+[services.development]
+run = "pnpm --filter @workspace/dealpilot-ai run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dealpilot-ai", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/dealpilot-ai/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22601"
+BASE_PATH = "/"

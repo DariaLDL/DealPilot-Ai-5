@@ -1,0 +1,9 @@
+- [Anonymous company workspaces](anonymous-workspaces.md) — why persisted company settings must stay isolated by browser until accounts are requested.
+- [Procurement fit policy](procurement-fit-policy.md) — hard failures and missing product relevance must never appear as a synthetic percentage.
+- [Browser library compatibility](browser-library-compatibility.md) — passing Node tests and a production build does not prove a new library works in Vite preview.
+- [CSV provenance](csv-provenance.md) — separate demo, test and user-imported data; never infer procurement categories from the company profile.
+- [Preview verification](preview-verification.md) — distinguish working app URLs and simulated iframe downloads from the user's actual editor Preview.
+- [DealPilot additive changes](dealpilot-additive-changes.md) — extend the existing procurement workflows without replacing or deleting working features.
+- [DealPilot financial assessment](dealpilot-financial-assessment.md) — keep returnable-security accounting separate from legacy economics and risk calculations.
+- [Freelance finance separation](freelance-finance-separation.md) — keep project cash flow separate from procurement economics; imported application payments may lack dates.
+- [DealPilot AI sales](ai-sales.md) — use the server-side managed AI integration; drafts are reviewed and saved by the user, never sent automatically.
