@@ -11,7 +11,7 @@ services:
     name: dealpilot-ai
     runtime: node
     plan: free
-    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm build
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm build:backend
     # Free web services do not support preDeployCommand. Migrate before listening.
     startCommand: pnpm db:migrate && pnpm start
     healthCheckPath: /api/healthz
@@ -20,6 +20,10 @@ services:
         value: 22.16.0
       - key: NODE_ENV
         value: production
+      - key: SERVE_FRONTEND
+        value: "false"
+      - key: FRONTEND_ORIGINS
+        sync: false
       - key: SESSION_SECRET
         generateValue: true
       - key: DATABASE_URL

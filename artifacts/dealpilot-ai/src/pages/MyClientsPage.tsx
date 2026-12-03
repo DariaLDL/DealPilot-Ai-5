@@ -1,3 +1,4 @@
+import { apiUrl, downloadApiFile } from "../lib/api";
 import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
@@ -186,7 +187,7 @@ function ClientDetail({
           <div className="clients-activity-list">
             {[...client.activities].reverse().map((activity) => <article className={`clients-activity-item activity-${activity.type}`} key={activity.id}>
               <span className="clients-activity-mark">{activity.type === "этап" ? <ArrowDownUp size={13} /> : activity.type === "сообщение" ? <MessageCircle size={13} /> : <FileText size={13} />}</span>
-              <div><div className="clients-activity-meta"><strong>{activity.type === "этап" ? "Изменение этапа" : activity.type === "сообщение" ? "Переписка" : activity.type === "ai_text" ? "Черновик AI-продаж" : "Комментарий"}</strong><time>{new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium", timeStyle: "short" }).format(new Date(activity.createdAt))}</time></div><p>{activity.content}</p>{activity.attachments.map((attachment) => <a className="clients-attachment" key={attachment.id} href={`/api/storage/objects${attachment.objectPath.replace(/^\/objects/, "")}`} target="_blank" rel="noreferrer"><Paperclip size={13} />{attachment.name}</a>)}</div>
+              <div><div className="clients-activity-meta"><strong>{activity.type === "этап" ? "Изменение этапа" : activity.type === "сообщение" ? "Переписка" : activity.type === "ai_text" ? "Черновик AI-продаж" : "Комментарий"}</strong><time>{new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium", timeStyle: "short" }).format(new Date(activity.createdAt))}</time></div><p>{activity.content}</p>{activity.attachments.map((attachment) => <a className="clients-attachment" key={attachment.id} href={apiUrl(`/api/storage/objects${attachment.objectPath.replace(/^\/objects/, "")}`)} onClick={(event) => { event.preventDefault(); void downloadApiFile(`/api/storage/objects${attachment.objectPath.replace(/^\/objects/, "")}`, attachment.name).catch(() => alert("Не удалось скачать файл. Проверьте подключение.")); }}><Paperclip size={13} />{attachment.name}</a>)}</div>
             </article>)}
             {!client.activities.length && <p className="clients-activity-empty">Пока нет записей в истории.</p>}
           </div>

@@ -1,0 +1,86 @@
+.server-connection {
+  position: fixed;
+  right: 16px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 85;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(580px, calc(100vw - 24px));
+  padding: 10px 12px;
+  border: 1px solid #34517c;
+  border-radius: 8px;
+  background: #101b2c;
+  color: #e6efff;
+  box-shadow: 0 6px 24px #0005;
+  font-size: 12px;
+}
+.connection-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e8bc66;
+}
+.connection-connected .connection-dot {
+  background: #75ddb0;
+}
+.connection-offline .connection-dot,
+.connection-unavailable .connection-dot {
+  background: #f08c96;
+}
+.server-connection strong {
+  display: block;
+  font-weight: 600;
+}
+.server-connection small {
+  display: block;
+  color: #a8bbd8;
+  margin-top: 3px;
+  line-height: 1.4;
+}
+.server-connection button {
+  flex-shrink: 0;
+  border: 1px solid #5379aa;
+  border-radius: 4px;
+  padding: 7px;
+  color: #dbe5f4;
+  font-size: 11px;
+}
+.workspace-content {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.workspace-connection-note {
+  padding: 12px;
+  margin-bottom: 16px;
+  border: 1px solid #34517c;
+  border-radius: 6px;
+  color: #cbdcf5;
+  background: #101b2c;
+  font-size: 12px;
+}
+.workspace-connection-note button {
+  margin-left: 12px;
+  text-decoration: underline;
+}
+@media (max-width: 600px) {
+  .server-connection {
+    right: 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 11px;
+  }
+  .server-connection button {
+    margin-left: 16px;
+    font-size: 10px;
+  }
+  .content-area {
+    padding-bottom: 130px;
+  }
+  .auth-page {
+    padding-bottom: 150px;
+  }
+}

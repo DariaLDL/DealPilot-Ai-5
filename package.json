@@ -13,7 +13,10 @@
     "db:generate": "pnpm --filter @workspace/db generate",
     "db:migrate": "pnpm --filter @workspace/db migrate",
     "start": "node artifacts/api-server/dist/index.mjs",
-    "test:acceptance": "node scripts/run-acceptance.mjs"
+    "test:acceptance": "node scripts/run-acceptance.mjs",
+    "build:backend": "pnpm typecheck:libs && pnpm --filter @workspace/api-server typecheck && pnpm --filter @workspace/api-server build",
+    "build:frontend": "pnpm typecheck:libs && pnpm --filter @workspace/dealpilot-ai typecheck && pnpm --filter @workspace/dealpilot-ai build",
+    "package:frontend": "pnpm build:frontend && node scripts/package-cloudflare.mjs"
   },
   "private": true,
   "dependencies": {
@@ -22,7 +25,8 @@
   "devDependencies": {
     "@playwright/test": "1.58.2",
     "prettier": "^3.9.6",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "wrangler": "4.169.0"
   },
   "packageManager": "pnpm@10.28.2",
   "engines": {

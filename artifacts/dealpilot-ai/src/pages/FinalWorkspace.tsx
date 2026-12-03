@@ -1,3 +1,4 @@
+import { apiFetch } from "../lib/api";
 import { useState } from "react";
 import { useAccount } from "./AuthGate";
 import { buildApplicationsPdfDefinition } from "../lib/applications-pdf";
@@ -111,7 +112,7 @@ export function FinalWorkspace({
     setError("");
     setAnswer("");
     try {
-      const r = await fetch("/api/dealpilot/assistant", {
+      const r = await apiFetch("/api/dealpilot/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

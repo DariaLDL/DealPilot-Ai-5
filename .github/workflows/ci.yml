@@ -38,6 +38,11 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:acceptance
       - uses: actions/upload-artifact@v4
+        with:
+          name: DealPilot-Cloudflare-frontend
+          path: deliverables/DealPilot-5.0-Cloudflare-frontend.zip
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-results
