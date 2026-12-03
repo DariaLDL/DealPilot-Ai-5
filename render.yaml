@@ -1,6 +1,6 @@
 databases:
   - name: dealpilot-db
-    plan: basic-256mb
+    plan: free
     databaseName: dealpilot
     user: dealpilot
     postgresMajorVersion: "17"
@@ -10,10 +10,10 @@ services:
   - type: web
     name: dealpilot-ai
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm build
-    preDeployCommand: pnpm db:migrate
-    startCommand: pnpm start
+    # Free web services do not support preDeployCommand. Migrate before listening.
+    startCommand: pnpm db:migrate && pnpm start
     healthCheckPath: /api/healthz
     envVars:
       - key: NODE_VERSION
