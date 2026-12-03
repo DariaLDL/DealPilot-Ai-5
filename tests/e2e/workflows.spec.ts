@@ -6,11 +6,9 @@ import { application } from "../fixtures";
 async function register(page: Page) {
   const email = `browser-${randomUUID()}@example.test`;
   const password = "Browser-test-password-42";
-  await page
-    .context()
-    .setExtraHTTPHeaders({
-      "x-forwarded-for": `198.19.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`,
-    });
+  await page.context().setExtraHTTPHeaders({
+    "x-forwarded-for": `198.19.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}`,
+  });
   await page.goto("/");
   await page
     .getByRole("button", { name: "Создать аккаунт", exact: true })
@@ -90,12 +88,12 @@ test("AI Radar recalculates from saved profile and opens a procurement", async (
   });
   expect(saved.ok()).toBeTruthy();
   await page.reload();
-  const radar = page.locator(".cc-panel").first();
+  const radar = page.locator(".radar-panel");
   await expect(
-    radar.getByRole("heading", { name: "Радар возможностей" }),
+    radar.getByRole("heading", { name: "В фокусе вашего профиля" }),
   ).toBeVisible();
-  await expect(radar.locator(".cc-rank").first()).toBeVisible();
-  await radar.locator(".cc-rank").first().click();
+  await expect(radar.locator(".radar-pick").first()).toBeVisible();
+  await radar.locator(".radar-pick").first().click();
   await expect(page.getByTestId("opportunity-detail-overlay")).toBeVisible();
   await page.getByTestId("button-close-details").click();
   await navigate(page, "profile");
@@ -110,7 +108,7 @@ test("AI Radar recalculates from saved profile and opens a procurement", async (
   expect((await response).ok()).toBeTruthy();
   await navigate(page, "opportunities");
   await expect(
-    page.getByText("Нет совпадений. Уточните профиль компании."),
+    page.getByText("Пока нет подходящих демо-закупок. Уточните профиль."),
   ).toBeVisible();
   await noOverflow(page);
 });
@@ -170,6 +168,21 @@ test("kanban changes survive reload and PDF downloads contain a report", async (
   await noOverflow(page);
   await page.screenshot({
     path: test.info().outputPath("kanban.png"),
+    fullPage: true,
+    animations: "disabled",
+  });
+  await navigate(page, "opportunities");
+  const stageFilter = page
+    .locator(".pipeline-chart")
+    .getByRole("button", { name: /В работе/ });
+  await stageFilter.click();
+  await expect(stageFilter).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.locator(".pipeline-item").getByText(application.title),
+  ).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.screenshot({
+    path: test.info().outputPath("liquid-glass-dashboard.png"),
     fullPage: true,
     animations: "disabled",
   });

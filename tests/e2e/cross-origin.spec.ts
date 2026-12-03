@@ -192,12 +192,15 @@ test("cold backend cannot block the static login form or cached workspace shell"
     fullPage: true,
     animations: "disabled",
   });
-  await page.unroute(api + "/api/**");
+  // Retry while the fixture is still unavailable, then verify automatic recovery.
+  // After restoring HTTP, a successful probe can remove the retry button immediately.
   await page
     .getByRole("button", { name: "Повторить подключение", exact: true })
     .click();
+  await page.unroute(api + "/api/**");
   await expect(page.getByTestId("server-connection")).toContainText(
     "Сервер подключён",
+    { timeout: 20000 },
   );
   await expect(page.getByTestId("input-company-name")).toBeEnabled();
 });

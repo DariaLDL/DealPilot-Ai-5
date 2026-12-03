@@ -30,6 +30,8 @@ import CalendarPage from '@/pages/CalendarPage';
 import MyClientsPage from '@/pages/MyClientsPage';
 import AISalesPage from '@/pages/AISalesPage';
 import MyFinancesPage from '@/pages/MyFinancesPage';
+import ExecutiveOverview from './components/ExecutiveOverview';
+import { Bell, Command, Radar } from 'lucide-react';
 import './scoring.css';
 import './command-center.css';
 
@@ -62,62 +64,52 @@ export function ScorePill({ score, large = false, reason }: { score: number | nu
 }
 
 function BrandMark() {
-  return <div className="flex items-center gap-3">
-    <div className="brand-mark"><span /><span /><span /><span /></div>
-    <div><div className="font-display text-[17px] font-extrabold leading-none tracking-[-.05em] text-sidebar-foreground">dealpilot<span className="text-accent">.</span></div><div className="mt-1 text-[9px] font-semibold uppercase tracking-[.18em] text-sidebar-foreground/50">AI · оценка закупок</div></div>
-  </div>;
+  return <Link href="/" className="dp-logo"><span className="dp-symbol"><Command size={21} strokeWidth={1.5}/></span>dealpilot<span className="logo-ai">AI</span></Link>;
 }
-
 function Shell({ children, profile }: { children: ReactNode; profile: CompanyProfile }) {
   const [location] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }); }, [location]);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { setMobileOpen(false); document.querySelector<HTMLButtonElement>('.mobile-menu-button')?.focus(); }
+      if (event.key === 'Tab') {
+        const links = Array.from(document.querySelectorAll<HTMLElement>('.sidebar-open a, .sidebar-open button'));
+        const first=links[0],last=links[links.length-1];
+        if(event.shiftKey && document.activeElement===first){event.preventDefault();last?.focus();}
+        else if(!event.shiftKey && document.activeElement===last){event.preventDefault();first?.focus();}
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    document.querySelector<HTMLElement>('.sidebar-open a')?.focus();
+    return () => { document.body.style.overflow = previous; window.removeEventListener('keydown', onKey); };
+  }, [mobileOpen]);
   const nav = [
-    { href: '/', label: 'Обзор', icon: Gauge },
-    { href: '/board', label: 'Канбан', icon: Briefcase },
-    { href: '/assistant', label: 'AI Copilot', icon: Sparkles },
-    { href: '/alerts', label: 'Уведомления', icon: CalendarDays },
-    { href: '/account', label: 'Личный кабинет', icon: UsersRound },
-    { href: '/model', label: 'Экономика контракта', icon: Banknote },
-    { href: '/report', label: 'Отчёт PDF', icon: BarChart3 },
-    { href: '/landing', label: 'О продукте', icon: CircleHelp },
-    { href: '/catalog', label: 'Закупки (демо)', icon: ClipboardList },
-    { href: '/real', label: 'Реальные закупки', icon: Database },
-    { href: '/import', label: 'Импорт закупок', icon: FileUp },
-    { href: '/supplier-comparison', label: 'Сравнение поставщиков', icon: Scale },
-    { href: '/analytics', label: 'Аналитика', icon: BarChart3 },
-    { href: '/my-applications', label: 'Мои заявки', icon: Briefcase },
-    { href: '/my-clients', label: 'Мои клиенты', icon: UsersRound },
-    { href: '/finances', label: 'Мои финансы', icon: Banknote },
-    { href: '/ai-sales', label: 'AI-продажи', icon: Sparkles },
-    { href: '/calendar', label: 'Календарь', icon: CalendarDays },
-    { href: '/favorites', label: 'Избранное', icon: Heart },
-    { href: '/profile', label: 'Профиль компании', icon: Building2 },
-    { href: '/scoring', label: 'Как считаем', icon: Gauge },
+    {href:'/',label:'Обзор',icon:Gauge}, {href:'/radar',label:'AI Radar',icon:Radar},
+    {href:'/real',label:'Реальные закупки',icon:Database}, {href:'/catalog',label:'Каталог · демо',icon:ClipboardList},
+    {href:'/assistant',label:'AI-помощник',icon:Sparkles}, {href:'/board',label:'Канбан',icon:Briefcase},
+    {href:'/finances',label:'Финансы',icon:Banknote}, {href:'/analytics',label:'Аналитика',icon:BarChart3},
+    {href:'/my-applications',label:'Мои заявки',icon:ClipboardList}, {href:'/favorites',label:'Избранное',icon:Heart},
+    {href:'/import',label:'Импорт закупок',icon:FileUp}, {href:'/my-clients',label:'Клиенты',icon:UsersRound},
+    {href:'/supplier-comparison',label:'Поставщики',icon:Scale}, {href:'/calendar',label:'Календарь',icon:CalendarDays},
+    {href:'/ai-sales',label:'AI-продажи',icon:Sparkles}, {href:'/model',label:'Экономика контракта',icon:Banknote},
+    {href:'/report',label:'Отчёт PDF',icon:BarChart3}, {href:'/alerts',label:'Уведомления',icon:Bell},
+    {href:'/profile',label:'Профиль компании',icon:Building2}, {href:'/account',label:'Личный кабинет',icon:UsersRound},
+    {href:'/scoring',label:'Методика оценки',icon:SlidersHorizontal}, {href:'/landing',label:'О продукте',icon:CircleHelp},
   ];
-  const pageLabel = nav.find((item) => item.href === location)?.label ?? 'Закупки';
-  return <div className="min-h-[100dvh] bg-background">
-    <aside className={`app-sidebar ${mobileOpen ? 'sidebar-open' : ''}`}>
-      <div className="sidebar-brand"><BrandMark /><button className="mobile-close" aria-label="Закрыть меню" onClick={() => setMobileOpen(false)} data-testid="button-close-menu"><X size={18} /></button></div>
-      <div className="workspace-tag"><span className="workspace-dot" /> РАБОЧЕЕ ПРОСТРАНСТВО</div>
-      <nav className="sidebar-nav" aria-label="Основная навигация">
-        <div className="nav-caption">РАБОЧИЙ СТОЛ</div>
-        {nav.map(({ href, label, icon: Icon }) => <Link href={href} key={href} onClick={() => setMobileOpen(false)} className={`nav-link ${location === href ? 'nav-link-active' : ''}`} data-testid={`link-${href === '/' ? 'opportunities' : href.slice(1)}`}><Icon size={17} strokeWidth={1.8} /><span>{label}</span>{location === href && <ChevronRight size={14} className="nav-chevron" />}</Link>)}
-      </nav>
-      <div className="sidebar-bottom">
-        <div className="sidebar-trust"><ShieldCheck size={15} /><span>Личное рабочее пространство</span></div>
-        <div className="company-mini"><div className="company-avatar">{initials(profile.companyName)}</div><div className="min-w-0"><div className="truncate text-xs font-semibold text-sidebar-foreground">{profile.companyName}</div><div className="mt-0.5 text-[10px] text-sidebar-foreground/50">Профиль для оценки</div></div><Settings2 size={14} className="ml-auto shrink-0 text-sidebar-foreground/45" /></div>
-        <div className="sidebar-version">DEALPILOT AI <span>v5.0 · BETA</span></div>
-      </div>
+  const pageLabel=nav.find(item=>item.href===location)?.label??'Рабочее пространство';
+  return <div className="app-frame">
+    <aside className={`app-sidebar ${mobileOpen?'sidebar-open':''}`} role={mobileOpen?'dialog':undefined} aria-modal={mobileOpen||undefined} aria-label="Навигация DealPilot">
+      <div className="sidebar-brand"><BrandMark/><button className="mobile-close" aria-label="Закрыть меню" onClick={()=>setMobileOpen(false)} data-testid="button-close-menu"><X size={17}/></button></div>
+      <div className="workspace-tag">ВАШЕ ПРОСТРАНСТВО</div>
+      <nav className="sidebar-nav" aria-label="Основная навигация">{nav.map(({href,label,icon:Icon},index)=><div key={href}>{(index===0||index===10)&&<div className="nav-caption">{index===0?'РАБОЧИЙ СТОЛ':'ИНСТРУМЕНТЫ'}</div>}<Link href={href} title={label} onClick={()=>setMobileOpen(false)} aria-current={location===href?'page':undefined} className={`nav-link ${location===href?'nav-link-active':''}`} data-testid={`link-${href==='/'?'opportunities':href.slice(1)}`}><Icon size={17} strokeWidth={1.6}/><span>{label}</span>{location===href&&<ChevronRight size={13} className="nav-chevron"/>}</Link></div>)}</nav>
+      <div className="sidebar-bottom"><Link href="/profile" className="company-mini"><div className="company-avatar">{initials(profile.companyName)}</div><div className="min-w-0"><div className="truncate text-xs font-medium text-sidebar-foreground">{profile.companyName}</div><div className="mt-1 text-[10px] text-sidebar-foreground/40">Профиль компании</div></div><Settings2 size={14} className="ml-auto shrink-0 text-sidebar-foreground/40"/></Link><div className="sidebar-version">DEALPILOT AI <span>5.0</span></div></div>
     </aside>
-    {mobileOpen && <button className="sidebar-scrim" onClick={() => setMobileOpen(false)} aria-label="Закрыть меню" />}
-    <main className="main-shell">
-      <header className="topbar">
-        <button onClick={() => setMobileOpen(true)} className="mobile-menu-button" aria-label="Открыть меню" data-testid="button-open-menu"><Menu size={19} /></button>
-        <div className="breadcrumb"><span>DealPilot</span><ChevronRight size={13} /><strong>{pageLabel}</strong></div>
-        <div className="topbar-right"><span className="local-indicator"><i /> Личный аккаунт</span><div className="topbar-avatar">{initials(profile.companyName)}</div></div>
-      </header>
-      <div className="content-area">{children}</div>
-    </main>
+    {mobileOpen&&<button className="sidebar-scrim" onClick={()=>setMobileOpen(false)} aria-label="Закрыть меню"/>}
+    <main className="main-shell"><header className="topbar"><button onClick={()=>setMobileOpen(true)} className="mobile-menu-button" aria-label="Открыть меню" data-testid="button-open-menu"><Menu size={18}/></button><div className="breadcrumb"><span>Рабочее пространство</span><ChevronRight size={12}/><strong>{pageLabel}</strong></div><div className="topbar-right"><Link href="/real" className="topbar-tool"><Search size={16}/>Поиск закупок</Link><Link href="/alerts" className="topbar-tool icon" aria-label="Открыть уведомления"><Bell size={17}/></Link></div></header><div className="content-area">{children}</div></main>
   </div>;
 }
 
@@ -458,16 +450,7 @@ function WorkspaceError({ message, retry }: { message: string; retry: () => void
 }
 
 function CommandCenter({ profile, states }: { profile: CompanyProfile; states: OpportunityState[] }) {
-  const applications = useGetDealPilotApplications();
-  const ranked = opportunities.map(item => ({ item, fit: scoreOpportunity(item, profile) })).filter(x => x.fit.suitable && x.fit.total !== null).sort((a,b) => (b.fit.total ?? 0)-(a.fit.total ?? 0));
-  const count = applications.data?.applications.length;
-  return <section className="cc page-enter">
-    <div className="cc-header"><div><div className="cc-kicker">DEALPILOT / CONTROL ROOM</div><h1>Рабочий центр</h1><p>Закупки, сделки и финансовые решения в одном пространстве.</p></div><Link href="/real" className="cc-primary">Открыть закупки <ArrowUpRight size={17}/></Link></div>
-    <div className="cc-metrics"><div><span>Мои заявки</span><strong>{applications.isError ? '—' : count ?? '…'}</strong><Link href="/my-applications">Управление заявками →</Link></div><div><span>Избранное · демо</span><strong>{states.filter(x=>x.favorite).length}</strong><Link href="/favorites">Открыть список →</Link></div><div><span>Подходящие · демо</span><strong>{ranked.length}</strong><Link href="/catalog">Каталог →</Link></div></div>
-    <div className="cc-grid"><article className="cc-panel"><div className="cc-panel-head"><div><div className="cc-kicker">01 / MATCH ENGINE</div><h2>Радар возможностей</h2></div><span className="cc-tag">ДЕМО</span></div><p>Рейтинг по текущему профилю компании, не прогноз победы.</p>{ranked.length ? ranked.slice(0,6).map(({item,fit})=><Link key={item.id} href={'/catalog?open='+encodeURIComponent(item.id)} className="cc-rank"><div><strong>{item.title}</strong><small>{item.buyer}</small><div className="cc-track"><i style={{width: `${fit.total ?? 0}%`}}/></div></div><b>{scoreText(fit.total ?? 0)}%</b></Link>):<p>Нет совпадений. Уточните профиль компании.</p>}<Link href="/profile" className="cc-textlink">Настроить профиль →</Link></article>
-    <article className="cc-panel"><div className="cc-kicker">02 / OPERATIONS</div><h2>Рабочие инструменты</h2>{[{href:'/import',label:'Импорт закупок',desc:'Загрузить CSV',Icon:FileUp},{href:'/finances',label:'Финансы',desc:'Доходы, расходы и цели',Icon:Banknote},{href:'/supplier-comparison',label:'Поставщики',desc:'Сравнить предложения',Icon:Scale},{href:'/calendar',label:'Календарь',desc:'Сроки и задачи',Icon:CalendarDays},{href:'/ai-sales',label:'AI-продажи',desc:'Подготовка коммуникаций',Icon:Sparkles}].map(({href,label,desc,Icon})=><Link className="cc-tool" key={href} href={href}><Icon size={20}/><div><strong>{label}</strong><small>{desc}</small></div><ChevronRight size={16}/></Link>)}</article></div>
-    <div className="cc-footer">Демонстрационный каталог отделён от импортированных реальных закупок. <Link href="/real">Перейти к реальным данным →</Link></div>
-  </section>;
+  return <ExecutiveOverview profile={profile} states={states}/>;
 }
 
 function AppBody() {
@@ -492,6 +475,7 @@ function AppBody() {
     <fieldset className="workspace-content" disabled={!workspace}><Switch>
     <Route path="/"><CommandCenter profile={profile} states={states} /></Route>
     { ["board","assistant","alerts","account","model","report"].map(mode=><Route key={mode} path={"/"+mode}><FinalWorkspace mode={mode} profile={profile}/></Route>) }
+    <Route path="/radar"><div className="radar-overview"><Radar size={42} strokeWidth={1}/><div><span className="eyebrow">ПРОЗРАЧНОЕ СООТВЕТСТВИЕ</span><h1>AI Radar</h1><p>Оценка демонстрационных закупок по вашему профилю. Реальные записи — в отдельном разделе.</p></div></div><Dashboard profile={profile} states={states} onChangeState={changeState} statePending={updateOpportunity.isPending} stateError={updateOpportunity.isError ? errorText(updateOpportunity.error) : ''}/></Route>
     <Route path="/catalog"><Dashboard profile={profile} states={states} onChangeState={changeState} statePending={updateOpportunity.isPending} stateError={updateOpportunity.isError ? errorText(updateOpportunity.error) : ''} /></Route>
     <Route path="/favorites"><Dashboard profile={profile} states={states} onChangeState={changeState} statePending={updateOpportunity.isPending} stateError={updateOpportunity.isError ? errorText(updateOpportunity.error) : ''} favoritesOnly /><RealProcurementsPage profile={profile} favoritesOnly /></Route>
     <Route path="/profile"><ProfilePage profile={profile} onSave={(input, done) => saveProfile.mutate({ data: input }, { onSuccess: (updated) => {
@@ -514,7 +498,7 @@ function AppBody() {
 }
 
 function App() {
-  return <QueryClientProvider client={queryClient}><ServerConnectionProvider><ServerConnectionStatus /><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Switch><Route path="/landing" component={Landing}/><Route><AuthGate><AppBody /></AuthGate></Route></Switch></WouterRouter></ServerConnectionProvider></QueryClientProvider>;
+  return <QueryClientProvider client={queryClient}><ServerConnectionProvider><ServerConnectionStatus /><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Switch><Route path="/landing"><Landing/></Route><Route><AuthGate><AppBody /></AuthGate></Route></Switch></WouterRouter></ServerConnectionProvider></QueryClientProvider>;
 }
 
 export default App;

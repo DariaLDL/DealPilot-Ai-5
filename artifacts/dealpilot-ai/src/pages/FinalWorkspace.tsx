@@ -4,6 +4,15 @@ import { useAccount } from "./AuthGate";
 import { buildApplicationsPdfDefinition } from "../lib/applications-pdf";
 import { downloadComparisonPdf } from "../lib/comparison-pdf";
 import { Link } from "wouter";
+import {
+  Sparkles,
+  Check,
+  CircleAlert,
+  Bell,
+  ShieldCheck,
+  Send,
+  UserRound,
+} from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useGetDealPilotApplications,
@@ -30,37 +39,7 @@ const stages: DealPilotApplicationInput["status"][] = [
 ];
 const money = (n: number) =>
   n.toLocaleString("ru-RU", { maximumFractionDigits: 0 }) + " ₽";
-export function Landing() {
-  return (
-    <main className="fw landing">
-      <div className="fw-kicker">DEALPILOT / PROCUREMENT INTELLIGENCE</div>
-      <h1>
-        От возможности
-        <br />к контракту.
-      </h1>
-      <p>
-        Оценивайте закупки, управляйте заявками и моделируйте экономику сделок в
-        едином рабочем пространстве.
-      </p>
-      <Link className="fw-button" href="/">
-        Открыть рабочее пространство →
-      </Link>
-      <div className="fw-grid">
-        {[
-          "Радар закупок",
-          "Контроль сделок",
-          "Финансовая модель",
-          "AI-помощник",
-        ].map((x) => (
-          <article key={x}>
-            <h2>{x}</h2>
-            <p>Инструменты для принятия решений.</p>
-          </article>
-        ))}
-      </div>
-    </main>
-  );
-}
+export { default as Landing } from "./Landing";
 export function FinalWorkspace({
   mode,
   profile,
@@ -83,6 +62,9 @@ export function FinalWorkspace({
   const account = useAccount();
   const selected = opportunities.find((x) => x.id === id) ?? opportunities[0];
   const fit = scoreOpportunity(selected, profile);
+  const reminders = items
+    .map((x) => ({ x, r: getApplicationReminder(x, localToday()) }))
+    .filter(({ r }) => r.level !== "none");
   const move = (
     item: DealPilotApplication,
     status: DealPilotApplicationInput["status"],
@@ -132,8 +114,8 @@ export function FinalWorkspace({
     }
   };
   return (
-    <section className="fw">
-      <div className="fw-kicker">DEALPILOT / OPERATIONS 05</div>
+    <section className={`fw workspace-${mode}`}>
+      <div className="fw-kicker">DEALPILOT / ВАШ РАБОЧИЙ ПРОЦЕСС</div>
       <h1>
         {
           {
@@ -169,8 +151,15 @@ export function FinalWorkspace({
                 }}
               >
                 <h3>
-                  {s} · {items.filter((x) => x.status === s).length}
+                  {s} <span>{items.filter((x) => x.status === s).length}</span>
                 </h3>
+                {!q.isLoading &&
+                  !q.isError &&
+                  !items.some((x) => x.status === s) && (
+                    <div className="board-empty">
+                      Заявок на этом этапе пока нет
+                    </div>
+                  )}
                 {items
                   .filter((x) => x.status === s)
                   .map((x) => (
@@ -184,7 +173,10 @@ export function FinalWorkspace({
                     >
                       <strong>{x.title}</strong>
                       <p>
-                        {x.organization} · {money(x.orderAmount ?? 0)}
+                        {x.organization} ·{" "}
+                        {x.orderAmount === null
+                          ? "Сумма не указана"
+                          : money(x.orderAmount)}
                       </p>
                       <select
                         aria-label="Этап"
@@ -210,63 +202,149 @@ export function FinalWorkspace({
         </>
       )}
       {mode === "assistant" && (
-        <article>
-          <p>
-            Анализ демонстрационной закупки. Не заменяет проверку документации.
-          </p>
-          <select
-            aria-label="Закупка для анализа"
-            value={id}
-            onChange={(e) => setId(e.target.value)}
-          >
-            {opportunities.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.title}
-              </option>
-            ))}
-          </select>
-          <p>
-            Соответствие: {fit.total === null ? "Не подходит" : fit.total + "%"}
-          </p>
-          {fit.criteria.map((x) => (
-            <p key={x.id}>
-              {x.passed ? "✓" : "!"} {x.label}: {x.explanation}
+        <div className="assistant-layout">
+          <article className="assistant-context">
+            <span className="eyebrow">КОНТЕКСТ АНАЛИЗА</span>
+            <p>
+              Анализ демонстрационной закупки. Не заменяет проверку
+              документации.
             </p>
-          ))}
-          <textarea
-            aria-label="Вопрос помощнику"
-            maxLength={4000}
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Какие риски и что проверить перед участием?"
-          />
-          <button onClick={ask} disabled={busy || !question.trim()}>
-            {busy ? "Анализ…" : "Спросить AI"}
-          </button>
-          <div className="fw-answer" role="status">
-            {answer}
-          </div>
-        </article>
+            <select
+              aria-label="Закупка для анализа"
+              value={id}
+              onChange={(e) => setId(e.target.value)}
+            >
+              {opportunities.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.title}
+                </option>
+              ))}
+            </select>
+            <p>
+              Соответствие:{" "}
+              {fit.total === null ? "Не подходит" : fit.total + "%"}
+            </p>
+            {fit.criteria.map((x) => (
+              <p key={x.id} className="fit-check">
+                {x.passed ? <Check size={14} /> : <CircleAlert size={14} />}{" "}
+                <span>
+                  {x.label}: {x.explanation}
+                </span>
+              </p>
+            ))}
+          </article>
+          <article className="assistant-chat">
+            <header className="assistant-title">
+              <Sparkles size={21} />
+              <div>
+                <h2>Сначала разобраться. Затем действовать.</h2>
+                <small>
+                  AI Copilot · анализ на основе выбранного контекста
+                </small>
+              </div>
+            </header>
+            <div className="assistant-conversation">
+              {answer ? (
+                <div className="fw-answer" role="status">
+                  {answer}
+                </div>
+              ) : (
+                <div className="premium-empty">
+                  <Sparkles size={29} strokeWidth={1} />
+                  <strong>Ваш второй взгляд на сделку</strong>
+                  <p>
+                    Спросите о рисках, документах или следующих шагах. Ответ
+                    появится после обращения к серверной модели.
+                  </p>
+                  <div className="assistant-prompts">
+                    {[
+                      "Какие риски нужно проверить?",
+                      "Составь чек-лист документов",
+                    ].map((prompt) => (
+                      <button key={prompt} onClick={() => setQuestion(prompt)}>
+                        {prompt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="assistant-composer">
+              <textarea
+                aria-label="Вопрос помощнику"
+                maxLength={4000}
+                value={question}
+                onChange={(e) => setQuestion(e.target.value)}
+                placeholder="Какие риски и что проверить перед участием?"
+              />
+              <div>
+                <small>Проверяйте выводы по документации закупки.</small>
+                <button onClick={ask} disabled={busy || !question.trim()}>
+                  {busy ? (
+                    "Анализ…"
+                  ) : (
+                    <>
+                      Спросить AI
+                      <Send size={13} />
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
       )}
       {mode === "alerts" && (
         <article>
-          {items
-            .map((x) => ({ x, r: getApplicationReminder(x, localToday()) }))
-            .filter(({ r }) => r.level !== "none")
-            .map(({ x, r }) => (
-              <p key={x.id}>
-                <strong>{x.title}</strong> — {r.label}
+          {reminders.map(({ x, r }) => (
+            <div key={x.id} className="alert-item">
+              <Bell size={18} />
+              <div>
+                <strong>{x.title}</strong>
+                <p>{r.label}</p>
+                <Link href="/my-applications">Открыть заявки</Link>
+              </div>
+            </div>
+          ))}
+          {!q.isLoading && !q.isError && !reminders.length && (
+            <div className="premium-empty">
+              <Bell size={32} strokeWidth={1} />
+              <strong>Всё важное — вовремя</strong>
+              <p>
+                Пока нет актуальных напоминаний. Добавьте сроки и задачи в
+                карточках заявок.
               </p>
-            ))}
+            </div>
+          )}
           <Link href="/calendar">Открыть календарь →</Link>
         </article>
       )}
       {mode === "account" && (
         <article>
-          <p>Данные рабочего пространства привязаны к вашему аккаунту.</p>
-          <p>Имя: {account?.name || "Не указано"}</p>
-          <p>Email: {account?.email}</p>
-          <p>{profile.companyName}</p>
+          <div className="account-identity">
+            <div className="identity-avatar">
+              <UserRound size={27} strokeWidth={1.3} />
+            </div>
+            <div>
+              <h2>{account?.name || "Ваш аккаунт"}</h2>
+              <span className="glass-tag">
+                <ShieldCheck size={12} />
+                Личное пространство
+              </span>
+            </div>
+          </div>
+          <div className="account-info-grid">
+            <div>
+              <small>УЧЁТНАЯ ЗАПИСЬ</small>
+              <p>Имя: {account?.name || "Не указано"}</p>
+              <p>Email: {account?.email}</p>
+            </div>
+            <div>
+              <small>КОМПАНИЯ</small>
+              <p>{profile.companyName}</p>
+              <p>Данные рабочего пространства привязаны к вашему аккаунту.</p>
+            </div>
+          </div>
           <Link href="/profile">Настройки компании →</Link>
         </article>
       )}
