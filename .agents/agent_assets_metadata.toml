@@ -1,0 +1,44 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "Z7vj-e20F3WNPJ-hi3vEi"
+uri = "file://artifacts/dealpilot-ai/public/csv/dealpilot-test-only.csv"
+type = "table"
+title = "Тестовый CSV DealPilot AI — вымышленные данные"
+description = "Три проверочные записи. Это не реальные закупки; импортируйте только с включённым тестовым режимом."
+logical_id = "a0122ab8-9125-4699-9bc5-fe9e4d14da29"
+content_hash = "sha256:62c9117bc3c4a41e65810b1e577adf0179f3970bb88a3e2025f568163d1abd8e"
+size = 1468
+mtime_ms = 1791671154997
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:5c880edc-64dc-4d0f-96d8-35e6204286a7/a0122ab8-9125-4699-9bc5-fe9e4d14da29/a09d51c4-dd74-4446-b29c-856fa035cb5c"
+storage_version_token = "1791672334438545"
+content_type = "text/csv"
+
+[[outputs]]
+id = "_TnXHa_u0ms5YaF1_Ou_c"
+uri = "file://artifacts/dealpilot-ai/public/csv/dealpilot-test-five.csv"
+type = "table"
+title = "Тестовый CSV — 5 вымышленных закупок"
+description = "Две закупки офисной мебели, одна школьной мебели, одна серверного и одна медицинского оборудования. Импортируйте только с включённым тестовым режимом."
+logical_id = "79ee27f0-80c6-473c-9e53-857514b2378a"
+content_hash = "sha256:89b9f546d3a3b0e9ebf26ca5da56499a37751f3194c4e5ad349b7f31376c10c3"
+size = 3009
+mtime_ms = 1791673014443
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:5c880edc-64dc-4d0f-96d8-35e6204286a7/79ee27f0-80c6-473c-9e53-857514b2378a/10f135e4-5ee0-4893-b804-8b01090b34b5"
+storage_version_token = "1791673073472027"
+content_type = "text/csv"
+
+[[outputs]]
+id = "2ueRH32lbtXHUPy779i_R"
+uri = "file://artifacts/dealpilot-ai/public/csv/dealpilot-import-test-three.csv"
+type = "table"
+title = "CSV нового формата — 3 вымышленные закупки"
+description = "Проверочный файл с площадкой, НМЦК и датой окончания подачи заявок. Импортируйте в тестовом режиме. Категории указаны в каждой строке."
+logical_id = "1e6a04e8-5215-44b5-80f7-f7aba03f428f"
+content_hash = "sha256:4cc84851f0777d7e737237d2a5cb53b5072633024d9e06b3a93a755d2e168c08"
+size = 1816
+mtime_ms = 1791713733319
+storage_uri = "gcs://replit-rams-assets-kira/rams/assets/repl:5c880edc-64dc-4d0f-96d8-35e6204286a7/1e6a04e8-5215-44b5-80f7-f7aba03f428f/d576e6b5-a1e5-4f34-93a7-977169e09b0c"
+storage_version_token = "1791714038069008"
+content_type = "text/csv"

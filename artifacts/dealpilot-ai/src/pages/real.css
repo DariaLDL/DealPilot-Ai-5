@@ -1,0 +1,45 @@
+.real-card { margin-bottom:16px; padding:18px 20px; border:1px solid hsl(var(--border)); border-radius:5px; background:hsl(var(--card)); }
+.real-card h2 { margin:0 0 6px; font-family:var(--app-font-serif); font-size:15px; font-weight:600; }
+.real-card code { display:block; overflow-wrap:anywhere; font-size:10px; line-height:1.7; }
+.real-card summary { cursor:pointer; font-size:11px; line-height:1.6; }
+.real-import-log { padding:8px 0; border-top:1px solid hsl(var(--border)); }
+.real-sort input[type=date] { min-width:115px; max-width:140px; padding:5px; border:1px solid hsl(var(--border)); border-radius:4px; background:hsl(var(--card)); color:hsl(var(--foreground)); font-size:10px; }
+.opportunity-table td > small { display:block; font-size:9px; color:hsl(var(--muted-foreground)); }
+.real-card p, .real-card li { color:hsl(var(--muted-foreground)); font-size:10px; line-height:1.7; }
+.real-card ul { margin:6px 0 0; padding-left:16px; }
+.real-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.real-controls { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:12px; }
+.real-controls label { display:inline-flex; align-items:center; gap:7px; min-height:34px; padding:0 9px; border:1px solid hsl(var(--input)); border-radius:5px; background:hsl(var(--card)); font-size:10px; }
+.real-controls select, .real-field select { border:0; outline:0; background:transparent; font-size:10px; color:hsl(var(--foreground)); max-width:220px; }
+.real-controls input[type=file] { font-size:10px; max-width:240px; }
+.real-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:14px; }
+.real-actions .button-primary:disabled { opacity:.45; cursor:not-allowed; }
+.real-link { display:inline-flex; align-items:center; gap:5px; color:hsl(var(--primary)); font-size:10px; font-weight:600; text-decoration:none; }
+.real-link-off { display:inline-flex; align-items:center; gap:5px; color:#9caec5; font-size:10px; cursor:not-allowed; }
+.real-summary { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.real-summary span { padding:4px 8px; border-radius:5px; background:#111923; color:hsl(var(--primary)); font-family:var(--app-font-mono); font-size:9px; }
+.real-summary .bad { background:#111923; color:#f08c96; }
+.real-ok { margin-top:10px; padding:10px 12px; border:1px solid #29384b; border-radius:5px; background:#111923; color:#dbe5f4; font-size:10px; line-height:1.5; }
+.real-warn { display:flex; gap:10px; padding:11px 14px; margin-bottom:14px; border:1px solid #29384b; border-radius:5px; background:#111923; color:#d9b477; font-size:10px; line-height:1.55; }
+.real-issues { max-height:260px; overflow:auto; border:1px solid hsl(var(--border)); border-radius:5px; }
+.real-issues table, .real-preview table { width:100%; border-collapse:collapse; font-size:9px; text-align:left; }
+.real-issues th, .real-preview th { padding:6px 8px; background:#111923; color:#9caec5; font-family:var(--app-font-mono); font-size:8px; font-weight:500; position:sticky; top:0; }
+.real-issues td, .real-preview td { padding:6px 8px; border-top:1px solid #29384b; vertical-align:top; overflow-wrap:anywhere; }
+.real-preview { max-height:300px; overflow:auto; margin-top:10px; border:1px solid hsl(var(--border)); border-radius:5px; }
+.test-badge { display:inline-block; margin-left:6px; padding:1px 5px; border:1px solid #29384b; border-radius:4px; color:#f08c96; font-family:var(--app-font-mono); font-size:8px; vertical-align:middle; }
+.real-meta { display:grid; gap:4px; margin-top:12px; padding:10px 12px; border:1px solid hsl(var(--border)); border-radius:5px; font-size:10px; overflow-wrap:anywhere; }
+.real-sort { display:flex; align-items:center; gap:6px; height:34px; padding:0 9px; border:1px solid hsl(var(--input)); border-radius:5px; background:hsl(var(--card)); }
+.real-sort select { border:0; outline:0; background:transparent; font-size:10px; }
+@media (max-width:900px) { .real-grid { grid-template-columns:1fr; } }
+
+/* The demo feed's mobile seven-cell grid must not apply to this nine-column table. */
+.real-page .opportunity-panel { min-width:0; max-width:100%; }
+.real-page .table-scroll { width:100%; max-width:100%; overflow-x:auto; overflow-y:hidden; }
+.real-page .opportunity-table { display:table; min-width:1250px; }
+.real-page .opportunity-table thead { display:table-header-group; }
+.real-page .opportunity-table tbody { display:table-row-group; }
+.real-page .opportunity-table tbody tr.opportunity-row { display:table-row; padding:0; position:static; }
+.real-page .opportunity-table tbody tr.opportunity-row td:nth-child(n) {
+  display:table-cell; padding:11px 10px; margin:0; grid-area:auto; align-self:auto; justify-self:auto;
+}
+.real-page .industry-region { display:block; }

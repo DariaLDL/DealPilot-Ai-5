@@ -1,0 +1,1833 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Account-scoped DealPilot API. Authentication and Copilot routes are documented in docs/auth-api.md.
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: dealpilot
+    description: DealPilot workspace data
+paths:
+  /dealpilot/imported/logs:
+    get:
+      operationId: getProcurementImportLogs
+      tags: [dealpilot]
+      responses:
+        "200":
+          description: Latest 100 workspace import attempts; no CSV contents stored
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ProcurementImportLogList" }
+  /dealpilot/imported:
+    get:
+      operationId: getImportedProcurements
+      tags: [dealpilot]
+      responses:
+        "200":
+          description: Workspace CSV procurements, separate from demo data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportedProcurementList"
+  /dealpilot/imported/import:
+    post:
+      operationId: importProcurementsCsv
+      tags: [dealpilot]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProcurementCsvInput"
+      responses:
+        "200":
+          description: Import report; validation errors prevent all writes
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProcurementImportReport"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/imported/{id}/state:
+    put:
+      operationId: updateImportedProcurementState
+      tags: [dealpilot]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpportunityStateInput"
+      responses:
+        "200":
+          description: Updated imported procurement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportedProcurement"
+        "404":
+          description: Not in this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /dealpilot/workspace:
+    get:
+      operationId: getDealPilotWorkspace
+      tags: [dealpilot]
+      summary: Get the current authenticated workspace
+      responses:
+        "200":
+          description: Profile and opportunity workflow states
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotWorkspace"
+  /dealpilot/profile:
+    put:
+      operationId: saveDealPilotProfile
+      tags: [dealpilot]
+      summary: Save the company profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyProfileInput"
+      responses:
+        "200":
+          description: Saved company profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyProfile"
+  /dealpilot/clients:
+    get:
+      operationId: getDealPilotClients
+      tags: [dealpilot]
+      summary: List CRM clients and activity history in the current workspace
+      responses:
+        "200":
+          description: CRM clients and activity history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotClientList"
+    post:
+      operationId: createDealPilotClient
+      tags: [dealpilot]
+      summary: Create a CRM client
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealPilotClientInput"
+      responses:
+        "201":
+          description: Created CRM client
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotClient"
+        "400":
+          description: Invalid CRM client data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/clients/{clientId}:
+    put:
+      operationId: updateDealPilotClient
+      tags: [dealpilot]
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealPilotClientInput"
+      responses:
+        "200":
+          description: Updated CRM client
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotClient"
+        "400":
+          description: Invalid CRM client data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: CRM client not found in this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteDealPilotClient
+      tags: [dealpilot]
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: CRM client deleted
+        "404":
+          description: CRM client not found in this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/clients/{clientId}/activities:
+    post:
+      operationId: createDealPilotClientActivity
+      tags: [dealpilot]
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealPilotClientActivityInput"
+      responses:
+        "201":
+          description: Created CRM activity
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotClientActivity"
+        "400":
+          description: Invalid CRM activity data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: CRM client not found in this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/clients/{clientId}/ai-assist:
+    post:
+      operationId: createDealPilotClientAIAssist
+      tags: [dealpilot]
+      summary: Generate a sales draft or analyze a manually entered client reply
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealPilotClientAIAssistInput"
+      responses:
+        "200":
+          description: AI-generated draft or deal assessment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotClientAIAssistResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Client not found in this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: AI integration is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/finances:
+    get:
+      operationId: getDealPilotFinances
+      tags: [dealpilot]
+      summary: Get freelance finance projects, ledger entries and financial goal
+      responses:
+        "200":
+          description: Finance workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotFinanceWorkspace"
+  /dealpilot/finances/goal:
+    put:
+      operationId: saveDealPilotFinanceGoal
+      tags: [dealpilot]
+      summary: Save the workspace financial goal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealPilotFinanceGoalInput"
+      responses:
+        "200":
+          description: Saved financial goal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotFinanceGoal"
+        "400":
+          description: Invalid financial goal
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/finance-projects:
+    post:
+      operationId: createDealPilotFinanceProject
+      tags: [dealpilot]
+      summary: Create a freelance finance project linked to CRM and applications
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealPilotFinanceProjectInput"
+      responses:
+        "201":
+          description: Created finance project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotFinanceProject"
+        "400":
+          description: Invalid finance project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Application already has a finance project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/finance-projects/{projectId}:
+    put:
+      operationId: updateDealPilotFinanceProject
+      tags: [dealpilot]
+      summary: Update finance project details
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealPilotFinanceProjectUpdate"
+      responses:
+        "200":
+          description: Updated finance project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotFinanceProject"
+        "400":
+          description: Invalid finance project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Finance project not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteDealPilotFinanceProject
+      tags: [dealpilot]
+      summary: Delete finance project and its ledger entries
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Finance project deleted
+        "404":
+          description: Finance project not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/finance-projects/{projectId}/entries:
+    post:
+      operationId: createDealPilotFinanceEntry
+      tags: [dealpilot]
+      summary: Add a planned receipt, payment, expense or commission
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealPilotFinanceEntryInput"
+      responses:
+        "201":
+          description: Created finance ledger entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotFinanceEntry"
+        "400":
+          description: Invalid finance ledger entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Finance project not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/finance-projects/{projectId}/entries/{entryId}:
+    put:
+      operationId: updateDealPilotFinanceEntry
+      tags: [dealpilot]
+      summary: Update a finance ledger entry
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: entryId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealPilotFinanceEntryInput"
+      responses:
+        "200":
+          description: Updated finance ledger entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotFinanceEntry"
+        "400":
+          description: Invalid finance ledger entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Finance entry or project not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteDealPilotFinanceEntry
+      tags: [dealpilot]
+      summary: Delete a finance ledger entry
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: entryId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Finance entry deleted
+        "404":
+          description: Finance entry or project not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/opportunities/economics:
+    get:
+      operationId: getDealPilotOpportunityEconomics
+      tags: [dealpilot]
+      summary: List saved procurement economics for the current workspace
+      responses:
+        "200":
+          description: Per-opportunity planning inputs and update timestamps
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpportunityEconomicsList"
+  /dealpilot/opportunities/{opportunityId}/economics:
+    put:
+      operationId: saveDealPilotOpportunityEconomics
+      tags: [dealpilot]
+      summary: Save planning economics for one opportunity
+      parameters:
+        - name: opportunityId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^(?:dp-0(?:0[1-9]|1[0-9]|20)|csv-[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12})$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpportunityEconomicsInput"
+      responses:
+        "200":
+          description: Saved planning economics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpportunityEconomics"
+        "400":
+          description: Invalid opportunity identifier or economics values
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/financial-assessments:
+    get:
+      operationId: getDealPilotFinancialAssessments
+      tags: [dealpilot]
+      summary: Get saved financial assessment scenarios for the workspace
+      responses:
+        "200":
+          description: Saved financial assessment scenarios
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialAssessmentList"
+  /dealpilot/opportunities/{opportunityId}/economics-scenarios:
+    get:
+      operationId: getDealPilotEconomicsScenarios
+      tags: [dealpilot]
+      summary: List saved economics scenarios for one opportunity
+      parameters:
+        - name: opportunityId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^(?:dp-0(?:0[1-9]|1[0-9]|20)|csv-[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12})$"
+      responses:
+        "200":
+          description: Saved scenarios based on the inputs at creation time
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EconomicsScenarioList"
+    post:
+      operationId: saveDealPilotEconomicsScenario
+      tags: [dealpilot]
+      summary: Save a scenario using the opportunity's current saved economics
+      parameters:
+        - name: opportunityId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^(?:dp-0(?:0[1-9]|1[0-9]|20)|csv-[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12})$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EconomicsScenarioInput"
+      responses:
+        "201":
+          description: Saved scenario with an immutable copy of its input assumptions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EconomicsScenario"
+        "400":
+          description: Invalid opportunity identifier or scenario values
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Base economics have not been saved completely or the price is zero
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/opportunities/{opportunityId}/financial-assessment:
+    get:
+      operationId: getDealPilotFinancialAssessment
+      tags: [dealpilot]
+      summary: Get saved financial assessment scenarios for one opportunity
+      parameters:
+        - name: opportunityId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^(?:dp-0(?:0[1-9]|1[0-9]|20)|csv-[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12})$"
+      responses:
+        "200":
+          description: Saved financial scenarios; empty when none have been saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialAssessmentResponse"
+        "400":
+          description: Invalid opportunity identifier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      operationId: saveDealPilotFinancialAssessment
+      tags: [dealpilot]
+      summary: Save all financial assessment scenarios for one opportunity
+      parameters:
+        - name: opportunityId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^(?:dp-0(?:0[1-9]|1[0-9]|20)|csv-[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12})$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FinancialAssessmentInput"
+      responses:
+        "200":
+          description: Saved scenarios
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialAssessmentResponse"
+        "400":
+          description: Invalid opportunity identifier, scenario set or amounts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/opportunities/{opportunityId}/risk-checklist:
+    get:
+      operationId: getDealPilotOpportunityRiskChecklist
+      tags: [dealpilot]
+      summary: Read checklist state for one opportunity
+      parameters:
+        - name: opportunityId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^(?:dp-0(?:0[1-9]|1[0-9]|20)|csv-[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12})$"
+      responses:
+        "200":
+          description: Saved checklist state, or an empty checklist state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpportunityRiskChecklist"
+        "400":
+          description: Invalid opportunity identifier
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    put:
+      operationId: saveDealPilotOpportunityRiskChecklist
+      tags: [dealpilot]
+      summary: Save checked checklist items for one opportunity
+      parameters:
+        - name: opportunityId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^(?:dp-0(?:0[1-9]|1[0-9]|20)|csv-[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12})$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpportunityRiskChecklistInput"
+      responses:
+        "200":
+          description: Saved checklist state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpportunityRiskChecklist"
+        "400":
+          description: Invalid opportunity identifier or checklist item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/opportunities/{opportunityId}:
+    put:
+      operationId: updateDealPilotOpportunity
+      tags: [dealpilot]
+      summary: Save a favorite flag and workflow status
+      parameters:
+        - name: opportunityId
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^dp-0(?:0[1-9]|1[0-9]|20)$"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpportunityStateInput"
+      responses:
+        "200":
+          description: Saved opportunity state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpportunityState"
+        "400":
+          description: Invalid opportunity or state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/applications:
+    get:
+      operationId: getDealPilotApplications
+      tags: [dealpilot]
+      summary: List applications in the current workspace
+      responses:
+        "200":
+          description: Saved application tracker entries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotApplicationList"
+    post:
+      operationId: createDealPilotApplication
+      tags: [dealpilot]
+      summary: Create an application tracker entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealPilotApplicationInput"
+      responses:
+        "201":
+          description: Created application tracker entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotApplication"
+        "400":
+          description: Invalid application data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/applications/{id}:
+    put:
+      operationId: updateDealPilotApplication
+      tags: [dealpilot]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealPilotApplicationInput"
+      responses:
+        "200":
+          description: Updated application tracker entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotApplication"
+        "400":
+          description: Invalid application data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Application not found in this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteDealPilotApplication
+      tags: [dealpilot]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Application deleted
+        "404":
+          description: Application not found in this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/supplier-comparison/projects:
+    get:
+      operationId: getSupplierComparisonProjects
+      tags: [dealpilot]
+      summary: List supplier comparison projects in the current workspace
+      responses:
+        "200":
+          description: Supplier comparison projects and suppliers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupplierComparisonProjectList"
+    post:
+      operationId: createSupplierComparisonProject
+      tags: [dealpilot]
+      summary: Create a supplier comparison project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupplierComparisonProjectInput"
+      responses:
+        "201":
+          description: Created supplier comparison project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupplierComparisonProject"
+        "400":
+          description: Invalid project input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/supplier-comparison/projects/{projectId}:
+    put:
+      operationId: updateSupplierComparisonProject
+      tags: [dealpilot]
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupplierComparisonProjectInput"
+      responses:
+        "200":
+          description: Updated project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupplierComparisonProject"
+        "400":
+          description: Invalid project input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Project not found in this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteSupplierComparisonProject
+      tags: [dealpilot]
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Project and its supplier offers deleted
+        "404":
+          description: Project not found in this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/supplier-comparison/projects/{projectId}/suppliers:
+    post:
+      operationId: createSupplierComparisonSupplier
+      tags: [dealpilot]
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupplierComparisonSupplierInput"
+      responses:
+        "201":
+          description: Created supplier offer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupplierComparisonSupplier"
+        "400":
+          description: Invalid supplier input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Project not found in this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/supplier-comparison/projects/{projectId}/suppliers/{supplierId}:
+    put:
+      operationId: updateSupplierComparisonSupplier
+      tags: [dealpilot]
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: supplierId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SupplierComparisonSupplierInput"
+      responses:
+        "200":
+          description: Updated supplier offer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupplierComparisonSupplier"
+        "400":
+          description: Invalid supplier input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Supplier or project not found in this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteSupplierComparisonSupplier
+      tags: [dealpilot]
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: supplierId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Supplier offer deleted
+        "404":
+          description: Supplier or project not found in this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/calendar:
+    get:
+      operationId: getDealPilotCalendar
+      tags: [dealpilot]
+      summary: List calendar events from the current workspace records
+      responses:
+        "200":
+          description: Calendar events and their source references
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotCalendar"
+  /dealpilot/calendar/tasks:
+    post:
+      operationId: createDealPilotCalendarTask
+      tags: [dealpilot]
+      summary: Create a personal task or client order deadline
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealPilotCalendarTaskInput"
+      responses:
+        "201":
+          description: Created calendar task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotCalendarEvent"
+        "400":
+          description: Invalid calendar task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /dealpilot/calendar/tasks/{taskId}:
+    put:
+      operationId: updateDealPilotCalendarTask
+      tags: [dealpilot]
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DealPilotCalendarTaskInput"
+      responses:
+        "200":
+          description: Updated calendar task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DealPilotCalendarEvent"
+        "400":
+          description: Invalid calendar task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Calendar task not found in this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    delete:
+      operationId: deleteDealPilotCalendarTask
+      tags: [dealpilot]
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "204":
+          description: Calendar task deleted
+        "404":
+          description: Calendar task not found in this workspace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  schemas:
+    DealPilotApplicationCategory:
+      type: string
+      enum: [Вакансия, Фриланс-заказ, Кастинг, Олимпиада, Мероприятие, Закупка, Другое]
+    DealPilotApplicationStatus:
+      type: string
+      enum: [Найдено, Отправлено, Ожидаю ответа, В работе, Успешно, Отказ]
+    DealPilotApplicationInput:
+      type: object
+      required: [title, category, organization, link, status, sentDate, lastContactDate, deadlineDate, nextActionText, nextActionDate, reminderSnoozedUntil, reminderCompletedDate, orderAmount, paidAmount, responseDate, responseResult, completionDate, comment, procurementNumber, procurementAmount, procurementCurrency, procurementDeadline, linkedProcurementSource, linkedProcurementId, preparationChecklist, participationDecision, participationReason]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 300 }
+        category: { $ref: "#/components/schemas/DealPilotApplicationCategory" }
+        organization: { type: string, maxLength: 300 }
+        link: { type: string, maxLength: 2048 }
+        status: { $ref: "#/components/schemas/DealPilotApplicationStatus" }
+        sentDate: { type: [string, "null"], format: date }
+        lastContactDate: { type: [string, "null"], format: date }
+        deadlineDate: { type: [string, "null"], format: date }
+        nextActionText: { type: string, maxLength: 300 }
+        nextActionDate: { type: [string, "null"], format: date }
+        reminderSnoozedUntil: { type: [string, "null"], format: date }
+        reminderCompletedDate: { type: [string, "null"], format: date }
+        orderAmount: { type: [number, "null"], minimum: 0, maximum: 999999999999.99 }
+        paidAmount: { type: [number, "null"], minimum: 0, maximum: 999999999999.99 }
+        responseDate: { type: [string, "null"], format: date }
+        responseResult:
+          type: [string, "null"]
+          enum: [Положительный, Отрицательный, Нейтральный, null]
+        completionDate: { type: [string, "null"], format: date }
+        comment: { type: string, maxLength: 4000 }
+        procurementNumber: { type: [string, "null"], maxLength: 200 }
+        procurementAmount: { type: [number, "null"], minimum: 0, maximum: 999999999999.99 }
+        procurementCurrency: { type: [string, "null"], maxLength: 12 }
+        procurementDeadline: { type: [string, "null"], format: date }
+        linkedProcurementSource:
+          type: [string, "null"]
+          enum: [demo, imported, null]
+        linkedProcurementId: { type: [string, "null"], maxLength: 100 }
+        preparationChecklist:
+          type: array
+          maxItems: 30
+          items: { $ref: "#/components/schemas/DealPilotApplicationChecklistItem" }
+        participationDecision:
+          type: [string, "null"]
+          enum: [Участвуем, Нужно уточнить, Пропускаем, null]
+        participationReason: { type: string, maxLength: 2000 }
+    DealPilotApplicationChecklistItem:
+      type: object
+      additionalProperties: false
+      required: [id, text, completed, comment]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 80 }
+        text: { type: string, maxLength: 300 }
+        completed: { type: boolean }
+        comment: { type: string, maxLength: 1000 }
+    DealPilotApplication:
+      allOf:
+        - $ref: "#/components/schemas/DealPilotApplicationInput"
+        - type: object
+          required: [id, addedAt, updatedAt]
+          properties:
+            id: { type: string, format: uuid }
+            addedAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+    DealPilotApplicationList:
+      type: object
+      required: [applications]
+      properties:
+        applications:
+          type: array
+          items: { $ref: "#/components/schemas/DealPilotApplication" }
+    DealPilotClientStage:
+      type: string
+      enum: [Новый, Написали, Ответил, Переговоры, Договор, Оплата, Завершено]
+    DealPilotClientActivityType:
+      type: string
+      enum: [сообщение, комментарий, этап, ai_text]
+    DealPilotClientInput:
+      type: object
+      required: [name, contact, telegram, email, service, budget, inquiryDate, stage, lastContactDate, nextContactDate, reminderSnoozedUntil, reminderCompletedDate, linkedApplicationId, notes]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 300 }
+        contact: { type: string, maxLength: 300 }
+        telegram: { type: string, maxLength: 300 }
+        email: { type: string, maxLength: 254 }
+        service: { type: string, maxLength: 500 }
+        budget: { type: [number, "null"], minimum: 0, maximum: 999999999999.99 }
+        inquiryDate: { type: string, format: date }
+        stage: { $ref: "#/components/schemas/DealPilotClientStage" }
+        lastContactDate: { type: [string, "null"], format: date }
+        nextContactDate: { type: [string, "null"], format: date }
+        reminderSnoozedUntil: { type: [string, "null"], format: date }
+        reminderCompletedDate: { type: [string, "null"], format: date }
+        linkedApplicationId: { type: [string, "null"], format: uuid }
+        notes: { type: string, maxLength: 4000 }
+    DealPilotClientActivityInput:
+      type: object
+      required: [type, content]
+      properties:
+        type:
+          type: string
+          enum: [сообщение, комментарий, ai_text]
+        content: { type: string, minLength: 1, maxLength: 8000 }
+    DealPilotClientAIAssistMode:
+      type: string
+      enum: [first_message, email, telegram, call_script, analyze_reply, follow_up, deal_score]
+    DealPilotClientAIAssistInput:
+      type: object
+      required: [mode, clientReply, daysWithoutReply, additionalContext]
+      properties:
+        mode: { $ref: "#/components/schemas/DealPilotClientAIAssistMode" }
+        clientReply: { type: string, maxLength: 8000 }
+        daysWithoutReply: { type: ["integer", "null"], minimum: 0, maximum: 3650 }
+        additionalContext: { type: string, maxLength: 3000 }
+    DealPilotClientAIAssistResponse:
+      type: object
+      required: [mode, title, body, nextAction, score, scoreExplanation, missingInformation]
+      properties:
+        mode: { $ref: "#/components/schemas/DealPilotClientAIAssistMode" }
+        title: { type: string, maxLength: 300 }
+        body: { type: string, maxLength: 12000 }
+        nextAction: { type: string, maxLength: 2000 }
+        score: { type: ["integer", "null"], minimum: 0, maximum: 100 }
+        scoreExplanation: { type: string, maxLength: 4000 }
+        missingInformation:
+          type: array
+          maxItems: 12
+          items: { type: string, maxLength: 300 }
+    DealPilotClientAttachment:
+      type: object
+      required: [id, name, objectPath, contentType, sizeBytes, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        objectPath: { type: string }
+        contentType: { type: string }
+        sizeBytes: { type: integer, minimum: 0 }
+        createdAt: { type: string, format: date-time }
+    DealPilotClientActivity:
+      type: object
+      required: [id, clientId, type, content, fromStage, toStage, createdAt, attachments]
+      properties:
+        id: { type: string, format: uuid }
+        clientId: { type: string, format: uuid }
+        type: { $ref: "#/components/schemas/DealPilotClientActivityType" }
+        content: { type: string }
+        fromStage: { type: ["string", "null"] }
+        toStage: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+        attachments:
+          type: array
+          items: { $ref: "#/components/schemas/DealPilotClientAttachment" }
+    DealPilotClient:
+      allOf:
+        - $ref: "#/components/schemas/DealPilotClientInput"
+        - type: object
+          required: [id, createdAt, updatedAt, activities]
+          properties:
+            id: { type: string, format: uuid }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+            activities:
+              type: array
+              items: { $ref: "#/components/schemas/DealPilotClientActivity" }
+    DealPilotClientList:
+      type: object
+      required: [clients]
+      properties:
+        clients:
+          type: array
+          items: { $ref: "#/components/schemas/DealPilotClient" }
+    DealPilotFinanceEntryKind:
+      type: string
+      enum: [planned_income, income, expense, commission]
+    DealPilotFinanceGoalPeriod:
+      type: string
+      enum: [week, month, year]
+    DealPilotFinanceProjectInput:
+      type: object
+      required: [name, clientId, applicationId, contractAmount, notes]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 300 }
+        clientId: { type: [string, "null"], format: uuid }
+        applicationId: { type: [string, "null"], format: uuid }
+        contractAmount: { type: [number, "null"], minimum: 0, maximum: 999999999999.99, multipleOf: 0.01 }
+        notes: { type: string, maxLength: 4000 }
+    DealPilotFinanceProjectUpdate:
+      type: object
+      required: [name, contractAmount, notes]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 300 }
+        contractAmount: { type: [number, "null"], minimum: 0, maximum: 999999999999.99, multipleOf: 0.01 }
+        notes: { type: string, maxLength: 4000 }
+    DealPilotFinanceProject:
+      allOf:
+        - $ref: "#/components/schemas/DealPilotFinanceProjectInput"
+        - type: object
+          required: [id, clientName, applicationTitle, createdAt, updatedAt]
+          properties:
+            id: { type: string, format: uuid }
+            clientName: { type: [string, "null"] }
+            applicationTitle: { type: [string, "null"] }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+    DealPilotFinanceEntryInput:
+      type: object
+      required: [kind, amount, entryDate, description]
+      properties:
+        kind: { $ref: "#/components/schemas/DealPilotFinanceEntryKind" }
+        amount: { type: number, minimum: 0, maximum: 999999999999.99, multipleOf: 0.01 }
+        entryDate: { type: [string, "null"], format: date }
+        description: { type: string, maxLength: 1000 }
+    DealPilotFinanceEntry:
+      allOf:
+        - $ref: "#/components/schemas/DealPilotFinanceEntryInput"
+        - type: object
+          required: [id, projectId, origin, createdAt, updatedAt]
+          properties:
+            id: { type: string, format: uuid }
+            projectId: { type: string, format: uuid }
+            origin:
+              type: string
+              enum: [manual, application_import]
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+    DealPilotFinanceGoalInput:
+      type: object
+      required: [targetAmount, period]
+      properties:
+        targetAmount: { type: number, minimum: 0, maximum: 999999999999.99, multipleOf: 0.01 }
+        period: { $ref: "#/components/schemas/DealPilotFinanceGoalPeriod" }
+    DealPilotFinanceGoal:
+      allOf:
+        - $ref: "#/components/schemas/DealPilotFinanceGoalInput"
+        - type: object
+          required: [id, updatedAt]
+          properties:
+            id: { type: string, format: uuid }
+            updatedAt: { type: string, format: date-time }
+    DealPilotFinanceWorkspace:
+      type: object
+      required: [projects, entries, goal]
+      properties:
+        projects:
+          type: array
+          items: { $ref: "#/components/schemas/DealPilotFinanceProject" }
+        entries:
+          type: array
+          items: { $ref: "#/components/schemas/DealPilotFinanceEntry" }
+        goal: { anyOf: [{ $ref: "#/components/schemas/DealPilotFinanceGoal" }, { type: "null" }] }
+    SupplierComparisonPaymentType:
+      type: string
+      enum: [prepaid, partial_prepay, on_delivery, deferred, custom]
+    SupplierComparisonProjectInput:
+      type: object
+      required: [title, subject, notes]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        subject: { type: string, maxLength: 500 }
+        notes: { type: string, maxLength: 4000 }
+    SupplierComparisonProject:
+      allOf:
+        - $ref: "#/components/schemas/SupplierComparisonProjectInput"
+        - type: object
+          required: [id, suppliers, createdAt, updatedAt]
+          properties:
+            id: { type: string, format: uuid }
+            suppliers:
+              type: array
+              items: { $ref: "#/components/schemas/SupplierComparisonSupplier" }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+    SupplierComparisonProjectList:
+      type: object
+      required: [projects]
+      properties:
+        projects:
+          type: array
+          items: { $ref: "#/components/schemas/SupplierComparisonProject" }
+    SupplierComparisonSupplierInput:
+      type: object
+      required: [name, contactName, phone, email, website, unitPrice, minimumOrderQuantity, deliveryCost, deliveryDays, paymentType, paymentTerms, comments, risks]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        contactName: { type: string, maxLength: 200 }
+        phone: { type: string, maxLength: 80 }
+        email: { type: string, maxLength: 254 }
+        website: { type: string, maxLength: 2048 }
+        unitPrice: { type: [number, "null"], minimum: 0, maximum: 999999999999.99 }
+        minimumOrderQuantity: { type: [integer, "null"], minimum: 1, maximum: 1000000000 }
+        deliveryCost: { type: [number, "null"], minimum: 0, maximum: 999999999999.99 }
+        deliveryDays: { type: [integer, "null"], minimum: 0, maximum: 3650 }
+        paymentType: { $ref: "#/components/schemas/SupplierComparisonPaymentType" }
+        paymentTerms: { type: string, maxLength: 2000 }
+        comments: { type: string, maxLength: 4000 }
+        risks: { type: string, maxLength: 4000 }
+    SupplierComparisonSupplier:
+      allOf:
+        - $ref: "#/components/schemas/SupplierComparisonSupplierInput"
+        - type: object
+          required: [id, projectId, createdAt, updatedAt]
+          properties:
+            id: { type: string, format: uuid }
+            projectId: { type: string, format: uuid }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+    DealPilotCalendarEventType:
+      type: string
+      enum: [procurement, application_contact, personal_task, client_order]
+    DealPilotCalendarTaskStatus:
+      type: string
+      enum: ["Запланировано", "В работе", "Выполнено"]
+    DealPilotCalendarEventStatus:
+      type: string
+      enum: ["Запланировано", "В работе", "Выполнено", "Просрочено"]
+    DealPilotCalendarTaskType:
+      type: string
+      enum: [personal, client_order]
+    DealPilotCalendarTaskInput:
+      type: object
+      required: [title, description, dueDate, taskType, clientName, status]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 300 }
+        description: { type: string, maxLength: 4000 }
+        dueDate: { type: string, format: date }
+        taskType: { $ref: "#/components/schemas/DealPilotCalendarTaskType" }
+        clientName: { type: string, maxLength: 300 }
+        status: { $ref: "#/components/schemas/DealPilotCalendarTaskStatus" }
+    DealPilotCalendarEvent:
+      type: object
+      required: [id, sourceId, eventType, title, description, dueDate, status, taskStatus, clientName, sourceLabel, sourcePath, sourceUrl]
+      properties:
+        id: { type: string, maxLength: 100 }
+        sourceId: { type: string, format: uuid }
+        eventType: { $ref: "#/components/schemas/DealPilotCalendarEventType" }
+        title: { type: string }
+        description: { type: string }
+        dueDate: { type: string, format: date }
+        status: { $ref: "#/components/schemas/DealPilotCalendarEventStatus" }
+        taskStatus:
+          type: ["string", "null"]
+          enum: ["Запланировано", "В работе", "Выполнено", null]
+        clientName: { type: string }
+        sourceLabel: { type: string }
+        sourcePath: { type: string }
+        sourceUrl: { type: string }
+    DealPilotCalendar:
+      type: object
+      required: [events]
+      properties:
+        events:
+          type: array
+          items: { $ref: "#/components/schemas/DealPilotCalendarEvent" }
+    ProcurementCsvInput:
+      type: object
+      required: [csv, isTest]
+      properties:
+        csv: { type: string, minLength: 1, maxLength: 1048576 }
+        isTest: { type: boolean }
+        defaultIndustry: { type: string, maxLength: 120 }
+        fileName: { type: string, maxLength: 255 }
+    ProcurementImportIssue:
+      type: object
+      required: [row, field, message, kind]
+      properties:
+        row: { type: integer }
+        field: { type: string }
+        message: { type: string }
+        kind: { type: string, enum: [error, duplicate, warning] }
+    ProcurementImportLog:
+      type: object
+      required: [id, fileName, isTest, receivedAt, report]
+      properties:
+        id: { type: string, format: uuid }
+        fileName: { type: string }
+        isTest: { type: boolean }
+        receivedAt: { type: string, format: date-time }
+        report: { $ref: "#/components/schemas/ProcurementImportReport" }
+    ProcurementImportLogList:
+      type: object
+      required: [logs]
+      properties:
+        logs:
+          type: array
+          items: { $ref: "#/components/schemas/ProcurementImportLog" }
+    ProcurementImportReport:
+      type: object
+      required: [imported, updated, duplicates, totalRows, issues]
+      properties:
+        imported: { type: integer }
+        updated: { type: integer }
+        duplicates: { type: integer }
+        totalRows: { type: integer }
+        issues:
+          type: array
+          items: { $ref: "#/components/schemas/ProcurementImportIssue" }
+    ImportedProcurementList:
+      type: object
+      required: [opportunities]
+      properties:
+        opportunities:
+          type: array
+          items: { $ref: "#/components/schemas/ImportedProcurement" }
+    ImportedProcurement:
+      type: object
+      required: [id, title, buyer, region, price, currency, receivedAt, verificationStatus, sourceCheck, publicationDate, platform, deadline, procurementNumber, sourceUrl, sourceKey, description, industry, isTest, favorite, status, favoritePriority, favoriteComment, favoriteWorkStatus, importedAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        buyer: { type: string }
+        region: { type: string }
+        price: { type: [number, "null"] }
+        currency: { type: string }
+        receivedAt: { type: [string, "null"], format: date-time }
+        verificationStatus: { type: string, enum: [unverified] }
+        sourceCheck:
+          type: object
+          required: [domain, isEisDomain, numberFormatValid, domainLabel, numberLabel]
+          properties:
+            domain: { type: string }
+            isEisDomain: { type: boolean }
+            numberFormatValid: { type: boolean }
+            domainLabel: { type: string }
+            numberLabel: { type: string }
+        publicationDate: { type: [string, "null"] }
+        platform: { type: string }
+        deadline: { type: string }
+        procurementNumber: { type: string }
+        sourceUrl: { type: string }
+        sourceKey: { type: string }
+        description: { type: string }
+        industry: { type: string }
+        isTest: { type: boolean }
+        favorite: { type: boolean }
+        status: { $ref: "#/components/schemas/OpportunityStatus" }
+        favoritePriority: { $ref: "#/components/schemas/FavoritePriority" }
+        favoriteComment: { type: string, maxLength: 2000 }
+        favoriteWorkStatus: { $ref: "#/components/schemas/FavoriteWorkStatus" }
+        importedAt: { type: string, format: date-time }
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    OpportunityStatus:
+      type: string
+      enum:
+        - Новая
+        - Изучаю
+        - Готовлю предложение
+        - Отправлено
+        - Закрыта
+    FavoritePriority:
+      type: string
+      enum: [Высокий, Средний, Низкий]
+    FavoriteWorkStatus:
+      type: string
+      enum: [Изучаю, Готовлю заявку, Подана заявка, Отказались]
+    CompanyProfileInput:
+      type: object
+      properties:
+        companyName:
+          type: string
+          maxLength: 200
+        industry:
+          type: string
+          maxLength: 120
+        homeRegion:
+          type: string
+          maxLength: 120
+        productsServices:
+          type: string
+          maxLength: 5000
+        keywords:
+          type: string
+          maxLength: 2000
+        targetRegions:
+          type: array
+          items:
+            type: string
+            maxLength: 120
+          maxItems: 100
+        minBudgetRub:
+          type: integer
+          minimum: 0
+        maxBudgetRub:
+          type: integer
+          minimum: 0
+        exclusionKeywords:
+          type: string
+          maxLength: 2000
+      required:
+        - companyName
+        - industry
+        - homeRegion
+        - productsServices
+        - keywords
+        - targetRegions
+        - minBudgetRub
+        - maxBudgetRub
+        - exclusionKeywords
+    CompanyProfile:
+      allOf:
+        - $ref: "#/components/schemas/CompanyProfileInput"
+        - type: object
+          properties:
+            updatedAt:
+              type: string
+              format: date-time
+          required:
+            - updatedAt
+    OpportunityStateInput:
+      type: object
+      properties:
+        favorite:
+          type: boolean
+        status:
+          $ref: "#/components/schemas/OpportunityStatus"
+        favoritePriority:
+          $ref: "#/components/schemas/FavoritePriority"
+        favoriteComment:
+          type: string
+          maxLength: 2000
+        favoriteWorkStatus:
+          $ref: "#/components/schemas/FavoriteWorkStatus"
+      required:
+        - favorite
+        - status
+    OpportunityState:
+      type: object
+      properties:
+        opportunityId:
+          type: string
+        favorite:
+          type: boolean
+        status:
+          $ref: "#/components/schemas/OpportunityStatus"
+        favoritePriority:
+          $ref: "#/components/schemas/FavoritePriority"
+        favoriteComment:
+          type: string
+        favoriteWorkStatus:
+          $ref: "#/components/schemas/FavoriteWorkStatus"
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - opportunityId
+        - favorite
+        - status
+        - favoritePriority
+        - favoriteComment
+        - favoriteWorkStatus
+        - updatedAt
+    DealPilotWorkspace:
+      type: object
+      properties:
+        profile:
+          oneOf:
+            - $ref: "#/components/schemas/CompanyProfile"
+            - type: "null"
+        states:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpportunityState"
+      required:
+        - profile
+        - states
+    OpportunityEconomicsInput:
+      type: object
+      required:
+        - initialPrice
+        - plannedDiscountPercent
+        - productCost
+        - logistics
+        - installation
+        - bankGuarantee
+        - otherCosts
+      properties:
+        initialPrice: { $ref: "#/components/schemas/EconomicsAmount" }
+        plannedDiscountPercent: { type: number, minimum: 0, maximum: 100, multipleOf: 0.01 }
+        productCost: { $ref: "#/components/schemas/EconomicsAmount" }
+        logistics: { $ref: "#/components/schemas/EconomicsAmount" }
+        installation: { $ref: "#/components/schemas/EconomicsAmount" }
+        bankGuarantee: { $ref: "#/components/schemas/EconomicsAmount" }
+        otherCosts: { $ref: "#/components/schemas/EconomicsAmount" }
+    EconomicsAmount:
+      type: [number, "null"]
+      minimum: 0
+      maximum: 999999999999.99
+      multipleOf: 0.01
+    OpportunityEconomics:
+      allOf:
+        - $ref: "#/components/schemas/OpportunityEconomicsInput"
+        - type: object
+          required: [opportunityId, updatedAt]
+          properties:
+            opportunityId: { type: string }
+            updatedAt: { type: string, format: date-time }
+    OpportunityEconomicsList:
+      type: object
+      required: [economics]
+      properties:
+        economics:
+          type: array
+          items: { $ref: "#/components/schemas/OpportunityEconomics" }
+    EconomicsScenarioInput:
+      type: object
+      required: [discountPercent, minimumSalesMarginPercent]
+      properties:
+        discountPercent: { type: number, minimum: 0, maximum: 50, multipleOf: 1 }
+        minimumSalesMarginPercent:
+          type: [number, "null"]
+          minimum: 0
+          maximum: 99.99
+          multipleOf: 0.01
+    EconomicsScenario:
+      allOf:
+        - $ref: "#/components/schemas/EconomicsScenarioInput"
+        - type: object
+          required: [id, opportunityId, initialPrice, productCost, logistics, installation, bankGuarantee, otherCosts, createdAt]
+          properties:
+            id: { type: string, format: uuid }
+            opportunityId: { type: string }
+            initialPrice: { type: number, minimum: 0 }
+            productCost: { type: number, minimum: 0 }
+            logistics: { type: number, minimum: 0 }
+            installation: { type: number, minimum: 0 }
+            bankGuarantee: { type: number, minimum: 0 }
+            otherCosts: { type: number, minimum: 0 }
+            createdAt: { type: string, format: date-time }
+    EconomicsScenarioList:
+      type: object
+      required: [scenarios]
+      properties:
+        scenarios:
+          type: array
+          items: { $ref: "#/components/schemas/EconomicsScenario" }
+    FinancialScenarioType:
+      type: string
+      enum: [base, optimistic, pessimistic]
+    FinancialAssessmentScenarioInput:
+      type: object
+      required: [scenarioType, plannedPrice, executionCost, logistics, otherCosts, bidSecurity, contractSecurity, bankGuaranteeCost]
+      properties:
+        scenarioType: { $ref: "#/components/schemas/FinancialScenarioType" }
+        plannedPrice: { $ref: "#/components/schemas/EconomicsAmount" }
+        executionCost: { $ref: "#/components/schemas/EconomicsAmount" }
+        logistics: { $ref: "#/components/schemas/EconomicsAmount" }
+        otherCosts: { $ref: "#/components/schemas/EconomicsAmount" }
+        bidSecurity: { $ref: "#/components/schemas/EconomicsAmount" }
+        contractSecurity: { $ref: "#/components/schemas/EconomicsAmount" }
+        bankGuaranteeCost: { $ref: "#/components/schemas/EconomicsAmount" }
+    FinancialAssessmentInput:
+      type: object
+      required: [scenarios]
+      properties:
+        scenarios:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items: { $ref: "#/components/schemas/FinancialAssessmentScenarioInput" }
+    FinancialAssessmentScenario:
+      allOf:
+        - $ref: "#/components/schemas/FinancialAssessmentScenarioInput"
+        - type: object
+          required: [opportunityId, updatedAt]
+          properties:
+            opportunityId: { type: string }
+            updatedAt: { type: string, format: date-time }
+    FinancialAssessmentResponse:
+      type: object
+      required: [opportunityId, scenarios]
+      properties:
+        opportunityId: { type: string }
+        scenarios:
+          type: array
+          items: { $ref: "#/components/schemas/FinancialAssessmentScenario" }
+    FinancialAssessmentList:
+      type: object
+      required: [scenarios]
+      properties:
+        scenarios:
+          type: array
+          items: { $ref: "#/components/schemas/FinancialAssessmentScenario" }
+    OpportunityRiskChecklistInput:
+      type: object
+      required: [checkedItemIds]
+      properties:
+        checkedItemIds:
+          type: array
+          uniqueItems: true
+          maxItems: 7
+          items:
+            type: string
+            enum: [source-status, documents, qualifications, security, execution, economics, record-data]
+    OpportunityRiskChecklist:
+      type: object
+      required: [opportunityId, checkedItemIds, updatedAt]
+      properties:
+        opportunityId: { type: string }
+        checkedItemIds:
+          type: array
+          items:
+            type: string
+            enum: [source-status, documents, qualifications, security, execution, economics, record-data]
+        updatedAt: { type: [string, "null"], format: date-time }

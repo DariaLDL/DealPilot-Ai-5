@@ -1,0 +1,14 @@
+{
+  "name": "@workspace/api-zod",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./csv": "./src/procurement-csv.ts"
+  },
+  "scripts": { "test": "node --experimental-strip-types --test tests/*.test.ts" },
+  "dependencies": {
+    "zod": "catalog:"
+  }
+}
