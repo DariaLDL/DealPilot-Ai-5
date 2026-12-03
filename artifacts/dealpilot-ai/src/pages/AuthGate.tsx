@@ -3,18 +3,28 @@ import {
   useContext,
   useEffect,
   useState,
+  useRef,
   type ReactNode,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import "./auth.css";
+import {
+  apiFetch,
+  cachedAccount,
+  clearSession,
+  rememberAccount,
+  crossOriginApi,
+  sessionToken,
+  type Account,
+} from "../lib/api";
+import { useServerConnection } from "../components/ServerConnection";
 
-type Account = { id: string; email: string; name: string };
 const AccountContext = createContext<Account | null>(null);
 export const useAccount = () => useContext(AccountContext);
 
 export function AuthGate({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<Account | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<Account | null>(cachedAccount);
+  const { state: connection } = useServerConnection();
   const [register, setRegister] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,16 +32,37 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const qc = useQueryClient();
+  const authRevision = useRef(0);
   useEffect(() => {
-    fetch("/api/auth/me")
+    const expired = () => {
+      authRevision.current++;
+      qc.clear();
+      setUser(null);
+      setPassword("");
+    };
+    window.addEventListener("dealpilot:session-expired", expired);
+    return () =>
+      window.removeEventListener("dealpilot:session-expired", expired);
+  }, [qc]);
+  useEffect(() => {
+    if (connection !== "connected" || (crossOriginApi && !sessionToken()))
+      return;
+    let active = true;
+    const revision = authRevision.current;
+    apiFetch("/api/auth/me")
       .then(async (r) => {
-        if (r.ok) setUser(await r.json());
-        else if (r.status !== 401) setError("Сервер недоступен");
+        if (r.ok) {
+          const data = await r.json();
+          if (active && revision === authRevision.current)
+            setUser(rememberAccount(data));
+        } else if (r.status !== 401 && active)
+          setError("Не удалось проверить аккаунт. Повторите подключение.");
       })
-      .catch(() => setError("Сервер недоступен"))
-      .finally(() => setLoading(false));
-  }, []);
-  if (loading) return <p role="status">Загрузка аккаунта…</p>;
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [connection]);
   if (user)
     return (
       <AccountContext.Provider value={user}>
@@ -41,11 +72,15 @@ export function AuthGate({ children }: { children: ReactNode }) {
             disabled={busy}
             onClick={async () => {
               setBusy(true);
+              authRevision.current++;
               try {
-                const r = await fetch("/api/auth/logout", { method: "POST" });
+                const r = await apiFetch("/api/auth/logout", {
+                  method: "POST",
+                });
                 if (!r.ok) throw new Error();
                 await qc.cancelQueries();
                 qc.clear();
+                clearSession();
                 setUser(null);
                 setPassword("");
                 setError("");
@@ -77,7 +112,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
             setBusy(true);
             setError("");
             try {
-              const r = await fetch(
+              const r = await apiFetch(
                 "/api/auth/" + (register ? "register" : "login"),
                 {
                   method: "POST",
@@ -88,7 +123,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
               const data = await r.json();
               if (!r.ok) throw new Error(data.error || "Ошибка входа");
               qc.clear();
-              setUser(data);
+              authRevision.current++;
+              setUser(rememberAccount(data));
               setPassword("");
             } catch (e) {
               setError(e instanceof Error ? e.message : "Ошибка входа");
@@ -131,7 +167,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
               onChange={(e) => setPassword(e.target.value)}
             />
           </label>
-          <button disabled={busy}>
+          <button disabled={busy || connection !== "connected"}>
             {busy ? "Подождите…" : register ? "Регистрация" : "Войти"}
           </button>
         </form>

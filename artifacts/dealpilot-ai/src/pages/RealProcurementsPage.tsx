@@ -1,3 +1,4 @@
+import { apiFetch } from "../lib/api";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSearch } from "wouter";
@@ -1614,7 +1615,7 @@ export default function RealProcurementsPage({
   type="button"
   onClick={async () => {
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         "/api/dealpilot/procurements/quality",
         {
           method: "POST",

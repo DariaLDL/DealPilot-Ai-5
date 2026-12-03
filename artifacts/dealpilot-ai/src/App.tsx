@@ -1,3 +1,4 @@
+import { ServerConnectionProvider, ServerConnectionStatus } from "./components/ServerConnection";
 import {AuthGate} from "./pages/AuthGate";
 import {FinalWorkspace, Landing} from './pages/FinalWorkspace';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -486,9 +487,9 @@ function AppBody() {
       },
     });
   };
-  if (workspaceQuery.isLoading) return <WorkspaceLoading />;
-  if (workspaceQuery.isError || !workspace) return <WorkspaceError message={workspaceQuery.error ? errorText(workspaceQuery.error) : 'Ответ сервера пустой. Попробуйте загрузить данные ещё раз.'} retry={() => void workspaceQuery.refetch()} />;
-  return <Shell profile={profile}><Switch>
+  return <Shell profile={profile}>
+    {!workspace && <div className="workspace-connection-note" role="status">{workspaceQuery.isLoading ? 'Подключаем рабочее пространство. Сайт уже открыт.' : 'Данные ещё не загружены. Проверьте подключение к серверу.'}<button onClick={() => void workspaceQuery.refetch()}>Загрузить данные</button></div>}
+    <fieldset className="workspace-content" disabled={!workspace}><Switch>
     <Route path="/"><CommandCenter profile={profile} states={states} /></Route>
     { ["board","assistant","alerts","account","model","report"].map(mode=><Route key={mode} path={"/"+mode}><FinalWorkspace mode={mode} profile={profile}/></Route>) }
     <Route path="/catalog"><Dashboard profile={profile} states={states} onChangeState={changeState} statePending={updateOpportunity.isPending} stateError={updateOpportunity.isError ? errorText(updateOpportunity.error) : ''} /></Route>
@@ -509,11 +510,11 @@ function AppBody() {
     <Route path="/supplier-comparison" component={SupplierComparisonPage} />
     <Route path="/scoring" component={ScoringPage} />
     <Route component={NotFound} />
-  </Switch></Shell>;
+  </Switch></fieldset></Shell>;
 }
 
 function App() {
-  return <QueryClientProvider client={queryClient}><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Switch><Route path="/landing" component={Landing}/><Route><AuthGate><AppBody /></AuthGate></Route></Switch></WouterRouter></QueryClientProvider>;
+  return <QueryClientProvider client={queryClient}><ServerConnectionProvider><ServerConnectionStatus /><WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}><Switch><Route path="/landing" component={Landing}/><Route><AuthGate><AppBody /></AuthGate></Route></Switch></WouterRouter></ServerConnectionProvider></QueryClientProvider>;
 }
 
 export default App;

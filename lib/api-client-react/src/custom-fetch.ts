@@ -16,6 +16,10 @@ const DEFAULT_JSON_ACCEPT = "application/json, application/problem+json";
 // ---------------------------------------------------------------------------
 
 let _baseUrl: string | null = null;
+let _fetchImplementation: typeof fetch | null = null;
+export function setFetchImplementation(implementation: typeof fetch | null): void {
+  _fetchImplementation = implementation;
+}
 let _authTokenGetter: AuthTokenGetter | null = null;
 
 /**
@@ -360,7 +364,7 @@ export async function customFetch<T = unknown>(
 
   const requestInfo = { method, url: resolveUrl(input) };
 
-  const response = await fetch(input, { ...init, method, headers });
+  const response = await (_fetchImplementation ?? fetch)(input, { ...init, method, headers });
 
   if (!response.ok) {
     const errorData = await parseErrorBody(response, method);

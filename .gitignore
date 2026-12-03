@@ -56,3 +56,8 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Built Cloudflare upload bundles
+deliverables/
+
+.wrangler/

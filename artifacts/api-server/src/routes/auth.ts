@@ -29,6 +29,9 @@ const attempts = new Map<string, { count: number; until: number }>();
 const digest = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 const tokenOf = (req: Request): string | null => {
+  const authorization = req.get("authorization");
+  if (authorization)
+    return /^Bearer ([a-f0-9]{64})$/.exec(authorization)?.[1] ?? null;
   const token = req.signedCookies?.dp_account;
   return typeof token === "string" && /^[a-f0-9]{64}$/.test(token)
     ? token
@@ -166,11 +169,23 @@ router.post("/auth/:action", async (req, res): Promise<void> => {
     accountId: user.id,
     expiresAt: new Date(now + sessionLifetime),
   });
-  res.cookie("dp_account", token, {
-    ...cookieOptions,
-    maxAge: sessionLifetime,
+  const bearer = req.get("x-dealpilot-auth") === "bearer";
+  if (!bearer)
+    res.cookie("dp_account", token, {
+      ...cookieOptions,
+      maxAge: sessionLifetime,
+    });
+  res.json({
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    ...(bearer
+      ? {
+          sessionToken: token,
+          sessionExpiresAt: new Date(now + sessionLifetime).toISOString(),
+        }
+      : {}),
   });
-  res.json({ id: user.id, email: user.email, name: user.name });
 });
 router.get("/auth/me", async (req, res): Promise<void> => {
   const user = await currentAccount(req);
