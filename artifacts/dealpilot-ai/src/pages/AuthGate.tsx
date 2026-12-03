@@ -167,7 +167,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
               onChange={(e) => setPassword(e.target.value)}
             />
           </label>
-          <button disabled={busy || connection !== "connected"}>
+          <button disabled={busy || connection === "offline"}>
             {busy ? "Подождите…" : register ? "Регистрация" : "Войти"}
           </button>
         </form>

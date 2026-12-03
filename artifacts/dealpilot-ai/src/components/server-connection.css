@@ -26,8 +26,18 @@
   background: #75ddb0;
 }
 .connection-offline .connection-dot,
+.connection-configuration-error .connection-dot,
+.connection-database-error .connection-dot,
 .connection-unavailable .connection-dot {
   background: #f08c96;
+}
+.server-connection details {
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.server-connection summary {
+  cursor: pointer;
+  color: #a8bbd8;
 }
 .server-connection strong {
   display: block;
