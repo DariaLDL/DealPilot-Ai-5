@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Area, AreaChart, CartesianGrid, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipProps } from "recharts";
+import { Area, ComposedChart, CartesianGrid, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, type TooltipProps } from "recharts";
 import {
   getGetDealPilotFinancesQueryKey,
   useCreateDealPilotFinanceEntry,
@@ -131,15 +131,15 @@ function TrendChart({ points }: { points: ReturnType<typeof buildIncomeChart> })
   return <div className="fin-chart-wrap">
     {hasData ? <div className="fin-chart-recharts" role="img" aria-label="График фактических и плановых поступлений" data-testid="finance-income-chart">
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+        <ComposedChart data={points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <defs><linearGradient id="finance-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#83b8ff" stopOpacity=".22" /><stop offset="100%" stopColor="#83b8ff" stopOpacity=".015" /></linearGradient></defs>
-          <CartesianGrid vertical={false} stroke="#29384b" strokeDasharray="3 5" />
-          <XAxis dataKey="label" axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={18} tick={{ fill: "#a8bbd8", fontSize: 9 }} />
-          <YAxis axisLine={false} tickLine={false} width={42} allowDecimals tick={{ fill: "#a8bbd8", fontSize: 9 }} tickFormatter={(value: number) => new Intl.NumberFormat("ru-RU", { notation: "compact", maximumFractionDigits: 1 }).format(value)} domain={[0, (maximum: number) => Math.max(1, maximum)]} />
+          <CartesianGrid vertical={false} stroke="#789acc1c" strokeDasharray="3 5" />
+          <XAxis dataKey="label" axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={18} tick={{ fill: "#a8bbd8", fontSize: 11 }} />
+          <YAxis axisLine={false} tickLine={false} width={42} allowDecimals tick={{ fill: "#a8bbd8", fontSize: 11 }} tickFormatter={(value: number) => new Intl.NumberFormat("ru-RU", { notation: "compact", maximumFractionDigits: 1 }).format(value)} domain={[0, (maximum: number) => Math.max(1, maximum)]} />
           <Tooltip content={<FinanceChartTooltip />} cursor={{ stroke: "#b8c5bc", strokeDasharray: "3 4" }} />
-          <Area type="monotone" dataKey="actual" name="Фактически получено" stroke="#83b8ff" strokeWidth={2.5} fill="url(#finance-area)" activeDot={{ r: 3 }} isAnimationActive={false} />
-          <Line type="monotone" dataKey="planned" name="План" stroke="#c7a153" strokeWidth={2} strokeDasharray="5 5" dot={false} activeDot={{ r: 3 }} isAnimationActive={false} />
-        </AreaChart>
+          <Area type="monotone" dataKey="actual" name="Фактически получено" stroke="#83b8ff" strokeWidth={2.5} fill="url(#finance-area)" activeDot={{ r: 5, stroke: "#d8eaff", strokeWidth: 2 }} isAnimationActive={false} />
+          <Line type="monotone" dataKey="planned" name="План" stroke="#7591bb" strokeWidth={2} strokeDasharray="5 5" dot={false} activeDot={{ r: 5, stroke: "#d8eaff", strokeWidth: 2 }} isAnimationActive={false} />
+        </ComposedChart>
       </ResponsiveContainer>
     </div> : <div className="fin-chart-empty"><TrendingUp size={19} /><span>Поступлений с датой в этом периоде пока нет.</span></div>}
     <div className="fin-chart-legend"><span><i className="legend-actual" />Фактически получено</span><span><i className="legend-planned" />План</span></div>

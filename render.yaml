@@ -23,7 +23,7 @@ services:
       - key: SERVE_FRONTEND
         value: "false"
       - key: FRONTEND_ORIGINS
-        sync: false
+        value: https://dealpilot.dlstudioo.workers.dev
       - key: SESSION_SECRET
         generateValue: true
       - key: DATABASE_URL

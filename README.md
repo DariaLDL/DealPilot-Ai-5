@@ -41,7 +41,7 @@ pnpm start
 
 Готовый frontend для загрузки ZIP с телефона: `pnpm package:frontend` → `deliverables/DealPilot-5.0-Cloudflare-frontend.zip`. Он обслуживается **Cloudflare Workers Static Assets** и использует существующий API `https://dealpilot-ai-lelz.onrender.com`. HTML и дизайн открываются сразу; подключение к API отображается отдельным индикатором.
 
-Полная инструкция для телефона, настройки существующего Render без переноса БД, точного CORS и авторизации: [docs/cloudflare.md](docs/cloudflare.md). Код backend из PR нужно обновить на существующем сервисе и задать `FRONTEND_ORIGINS` равным конечному URL Worker. В ZIP нет ключей или базы данных.
+Полная инструкция для телефона, настройки существующего Render без переноса БД, точного CORS и авторизации: [docs/cloudflare.md](docs/cloudflare.md). Действующий frontend — `https://dealpilot.dlstudioo.workers.dev`; его Origin задан в `render.yaml` и используется при пустом `FRONTEND_ORIGINS`. Код backend из PR нужно обновить на существующем сервисе. В ZIP нет ключей или базы данных. Диагностика опубликованной авторизации: [docs/production-auth.md](docs/production-auth.md).
 
 ## Render и PostgreSQL
 
@@ -53,7 +53,7 @@ pnpm start
 - Render build: установка по lockfile с `--prod=false`, `pnpm build:backend`; frontend собирается отдельно для Cloudflare. Локальный `pnpm build` по-прежнему собирает весь проект.
 - Start: `pnpm db:migrate && pnpm start`. На Free нет `preDeployCommand`, поэтому миграции выполняются в рабочем окружении перед каждым запуском, включая пробуждение сервиса. Уже выполненные миграции повторно не применяются; при ошибке миграции сервер не запускается.
 - `DATABASE_URL` доступен в рабочем окружении по внутренней сети Render. Build не подключается к базе. При `SERVE_FRONTEND=false` Render обслуживает только backend, а frontend — Cloudflare. Для отдельного frontend задайте точный `FRONTEND_ORIGINS`.
-- Health check: `/api/healthz` проверяет доступность PostgreSQL, возвращает 503 при недоступности базы.
+- Health check: `/api/healthz` проверяет подключение PostgreSQL и таблицы авторизации без чтения строк, возвращает 503 с отдельным кодом при недоступности базы или схемы.
 
 В Blueprint нет платных тарифов, дисков, cron jobs, фоновых сервисов или платного pre-deploy этапа. Синхронизация и развёртывание в аккаунте Render этой правкой не выполняются.
 
@@ -90,3 +90,5 @@ CI проверяет сборку, модульные тесты, повтор�
 Пароли хранятся как scrypt-хеши. Сессии действуют семь дней, проверяются в базе и отзываются при выходе. Cookies — HttpOnly, SameSite=Lax и Secure в production. Данные изолированы по аккаунтам. Подтверждение email, сброс пароля и многофакторная авторизация пока не реализованы.
 
 `.env`, приватные ключи, зависимости, сборки и результаты тестов исключены из Git. В репозитории есть только шаблоны и фиктивные данные для локальных проверок.
+
+Редизайн Dark Blue Liquid Glass, WebGL-объект, адаптация и проверка данных: [docs/design-5.0.md](docs/design-5.0.md).

@@ -40,6 +40,9 @@ for (const font of ["inter", "ibm-plex-mono"]) {
 const html = await readFile(path.join(assets, "index.html"), "utf8");
 // Dashboard asset uploads do not run Wrangler. Explicit HTML aliases preserve direct links.
 const routes = [
+  "login",
+  "register",
+  "radar",
   "landing",
   "board",
   "assistant",

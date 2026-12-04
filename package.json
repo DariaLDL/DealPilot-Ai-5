@@ -10,6 +10,8 @@
     "test": "pnpm -r --if-present test",
     "test:integration": "pnpm --filter @workspace/api-server test:integration",
     "test:e2e": "playwright test",
+    "test:production:check": "node scripts/check-production.mjs",
+    "test:production": "pnpm test:production:check && playwright test --config playwright.production.config.ts",
     "db:generate": "pnpm --filter @workspace/db generate",
     "db:migrate": "pnpm --filter @workspace/db migrate",
     "start": "node artifacts/api-server/dist/index.mjs",
