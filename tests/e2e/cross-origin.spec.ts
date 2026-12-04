@@ -201,3 +201,115 @@ test("cold backend cannot block the static login form or cached workspace shell"
   );
   await expect(page.getByTestId("input-company-name")).toBeEnabled();
 });
+
+test("a failed health probe cannot disable registration when auth itself is reachable", async ({
+  page,
+}) => {
+  await page.route(api + "/api/healthz", (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({
+        status: "unavailable",
+        code: "DATABASE_UNAVAILABLE",
+      }),
+    }),
+  );
+  await page.goto("/");
+  await expect(page.getByTestId("server-connection")).toContainText(
+    "База данных недоступна",
+  );
+  await page
+    .getByRole("button", { name: "Создать аккаунт", exact: true })
+    .click();
+  await page
+    .getByLabel("Email", { exact: true })
+    .fill(`health-${randomUUID()}@example.test`);
+  await page
+    .getByLabel("Пароль", { exact: true })
+    .fill("Health-failure-test-42");
+  await expect(
+    page.getByRole("button", { name: "Регистрация", exact: true }),
+  ).toBeEnabled();
+  await page.getByRole("button", { name: "Регистрация", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Рабочий центр", exact: true }),
+  ).toBeVisible();
+});
+
+test("PostgreSQL, missing auth tables and wrong API HTML are not shown as a cold start", async ({
+  page,
+}) => {
+  let code = "DATABASE_UNAVAILABLE";
+  let html = false;
+  let missing = false;
+  await page.route(api + "/api/healthz", (route) =>
+    route.fulfill(
+      missing
+        ? { status: 404, contentType: "text/plain", body: "Not Found" }
+        : html
+          ? {
+              status: 200,
+              contentType: "text/html",
+              body: "<html><title>DealPilot frontend</title></html>",
+            }
+          : {
+              status: 503,
+              contentType: "application/json",
+              body: JSON.stringify({ status: "unavailable", code }),
+            },
+    ),
+  );
+  await page.goto("/");
+  const status = page.getByTestId("server-connection");
+  await expect(status).toContainText("База данных недоступна");
+  await status.locator("summary").click();
+  await expect(status).toContainText("DATABASE_URL");
+  await expect(status).toContainText(api);
+  code = "AUTH_SCHEMA_UNAVAILABLE";
+  await page
+    .getByRole("button", { name: "Повторить подключение", exact: true })
+    .click();
+  await expect(status).toContainText("Ошибка настройки подключения");
+  await expect(status).toContainText("pnpm db:migrate");
+  html = true;
+  await page
+    .getByRole("button", { name: "Повторить подключение", exact: true })
+    .click();
+  await expect(status).toContainText("config.js");
+  await expect(status).not.toContainText("Сервер просыпается");
+  missing = true;
+  await page
+    .getByRole("button", { name: "Повторить подключение", exact: true })
+    .click();
+  await expect(status).toContainText("Не найден корректный health-check API");
+});
+
+test("an old backend cannot create a fake signed-in state without a bearer session", async ({
+  page,
+}) => {
+  await page.route(api + "/api/auth/login", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        id: randomUUID(),
+        email: "legacy@example.test",
+        name: "Legacy response",
+      }),
+    }),
+  );
+  await page.goto("/");
+  await page.getByLabel("Email", { exact: true }).fill("legacy@example.test");
+  await page
+    .getByLabel("Пароль", { exact: true })
+    .fill("Legacy-test-password-42");
+  await page.getByRole("button", { name: "Войти", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("Сервер не выдал сессию");
+  await expect(
+    page.getByRole("button", { name: "Войти", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Рабочий центр", exact: true }),
+  ).not.toBeVisible();
+});
