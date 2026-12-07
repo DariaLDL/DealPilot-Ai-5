@@ -17,6 +17,7 @@ test("public design, static-first entry and accessible authentication fit the vi
   await page.getByLabel("Поиск в демонстрации").fill("");
   await page.getByLabel("Профиль демо-компании").selectOption("dp-001");
   await expect(page.locator(".demo-assessment > strong")).toHaveText("—");
+  await expect(page.locator(".demo-assessment > strong")).toBeVisible();
   await page.getByLabel("Профиль демо-компании").selectOption("dp-003");
   await page
     .getByRole("button", { name: "Динамика контрактов", exact: true })

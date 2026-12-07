@@ -3017,3 +3017,38 @@ p {
     display: none;
   }
 }
+.connection-connected {
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  .demo-assessment {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 18px;
+    border-left: 0;
+    border-top: 1px solid #303239;
+    padding: 22px 0 0;
+  }
+  .demo-assessment > strong {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    font-size: 42px;
+    margin: 0;
+  }
+  .demo-assessment > .eyebrow,
+  .demo-assessment > p {
+    grid-column: 2;
+  }
+  .demo-assessment > p {
+    margin: 8px 0;
+    font-size: 11px;
+  }
+  .demo-assessment > div {
+    display: none;
+  }
+  .demo-assessment > small {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+  }
+}
