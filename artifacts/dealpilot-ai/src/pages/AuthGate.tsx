@@ -9,7 +9,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
 import { Command, Eye, EyeOff, ShieldCheck } from "lucide-react";
-import LiquidObject from "../components/LiquidObject";
+
 import Landing from "./Landing";
 import "./auth.css";
 import {
@@ -123,14 +123,18 @@ export function AuthGate({ children }: { children: ReactNode }) {
             dealpilot<span className="logo-ai">AI</span>
           </Link>
           <h2>
-            Меньше шума.
+            Закупки и сделки.
             <br />
-            Больше ясности.
+            Один рабочий процесс.
           </h2>
           <p>
             Ваши закупки, сделки и финансовые решения — в одном пространстве.
           </p>
-          <LiquidObject compact />
+          <div className="auth-workflow">
+            <span>01 / Профиль компании</span>
+            <span>02 / Оценка закупок</span>
+            <span>03 / Заявки и финансы</span>
+          </div>
           <div className="auth-trust">
             <ShieldCheck size={14} />
             Личный аккаунт. Прозрачная оценка. Контроль данных.
@@ -138,7 +142,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         </aside>
         <section className="auth-card">
           <div className="fw-kicker">DEALPILOT AI · ВАШЕ ПРОСТРАНСТВО</div>
-          <h1>{register ? "Начнём с главного." : "С возвращением."}</h1>
+          <h1>{register ? "Создать аккаунт" : "Вход в DealPilot"}</h1>
           <p>
             {register
               ? "Создайте аккаунт и соберите свой рабочий процесс в одном месте."

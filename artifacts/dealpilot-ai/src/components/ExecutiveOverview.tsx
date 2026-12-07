@@ -61,7 +61,7 @@ export default function ExecutiveOverview({
         <div>
           <span className="eyebrow">ВАШ ОБЗОР</span>
           <h1>Рабочий центр</h1>
-          <p>Все решения начинаются с ясной картины.</p>
+          <p>Заявки по этапам, суммы договоров и ближайшие сроки.</p>
         </div>
         <Link href="/my-applications" className="glass-button primary">
           <Plus size={16} />
@@ -239,7 +239,7 @@ export default function ExecutiveOverview({
                   ? "Подключаем данные…"
                   : reminders.length
                     ? `${reminders.length} напоминаний`
-                    : "Всё в поле зрения"}
+                    : "Нет актуальных напоминаний"}
             </h2>
             <p>
               {query.isError

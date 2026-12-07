@@ -1,3 +1,4 @@
+import ContractModel from "../components/ContractModel";
 import { apiFetch } from "../lib/api";
 import { useState } from "react";
 import { useAccount } from "./AuthGate";
@@ -56,9 +57,6 @@ export function FinalWorkspace({
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [busy, setBusy] = useState(false);
-  const [revenue, setRevenue] = useState(1000000);
-  const [cost, setCost] = useState(700000);
-  const [extra, setExtra] = useState(100000);
   const account = useAccount();
   const selected = opportunities.find((x) => x.id === id) ?? opportunities[0];
   const fit = scoreOpportunity(selected, profile);
@@ -237,7 +235,7 @@ export function FinalWorkspace({
             <header className="assistant-title">
               <Sparkles size={21} />
               <div>
-                <h2>Сначала разобраться. Затем действовать.</h2>
+                <h2>Анализ выбранной закупки</h2>
                 <small>
                   AI Copilot · анализ на основе выбранного контекста
                 </small>
@@ -251,7 +249,7 @@ export function FinalWorkspace({
               ) : (
                 <div className="premium-empty">
                   <Sparkles size={29} strokeWidth={1} />
-                  <strong>Ваш второй взгляд на сделку</strong>
+                  <strong>Запросите анализ закупки</strong>
                   <p>
                     Спросите о рисках, документах или следующих шагах. Ответ
                     появится после обращения к серверной модели.
@@ -309,7 +307,7 @@ export function FinalWorkspace({
           {!q.isLoading && !q.isError && !reminders.length && (
             <div className="premium-empty">
               <Bell size={32} strokeWidth={1} />
-              <strong>Всё важное — вовремя</strong>
+              <strong>Сроки и задачи</strong>
               <p>
                 Пока нет актуальных напоминаний. Добавьте сроки и задачи в
                 карточках заявок.
@@ -348,35 +346,7 @@ export function FinalWorkspace({
           <Link href="/profile">Настройки компании →</Link>
         </article>
       )}
-      {mode === "model" && (
-        <article>
-          {[
-            { label: "Выручка", value: revenue, set: setRevenue },
-            { label: "Прямые затраты", value: cost, set: setCost },
-            { label: "Прочие затраты и налоги", value: extra, set: setExtra },
-          ].map((x) => (
-            <label key={x.label}>
-              {x.label}
-              <input
-                type="number"
-                min="0"
-                value={x.value}
-                onChange={(e) =>
-                  x.set(Math.max(0, Number(e.target.value) || 0))
-                }
-              />
-            </label>
-          ))}
-          <h2>{money(revenue - cost - extra)}</h2>
-          <p>
-            Маржа:{" "}
-            {revenue
-              ? (((revenue - cost - extra) / revenue) * 100).toFixed(1) + "%"
-              : "—"}
-          </p>
-          <p>Точка безубыточности: {money(cost + extra)}</p>
-        </article>
-      )}
+      {mode === "model" && <ContractModel />}
       {mode === "report" && (
         <article className="fw-print">
           <button

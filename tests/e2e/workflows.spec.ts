@@ -48,6 +48,15 @@ test("register, logout, login, and reload retain the account", async ({
   page,
 }) => {
   const account = await register(page);
+  const dock = page.getByRole("navigation", { name: "Быстрая навигация" });
+  if (await dock.isVisible()) {
+    await dock.getByRole("link", { name: "Radar", exact: true }).click();
+    await expect(page).toHaveURL(/\/radar$/);
+    await expect(
+      dock.getByRole("link", { name: "Radar", exact: true }),
+    ).toHaveAttribute("aria-current", "page");
+    await dock.getByRole("link", { name: "Обзор", exact: true }).click();
+  }
   await navigate(page, "account");
   await expect(page.getByText("Email: " + account.email)).toBeVisible();
   await page.reload();
