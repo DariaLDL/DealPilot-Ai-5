@@ -5,6 +5,19 @@ import { createTestAccount, apiUrl } from "./test-client.ts";
 
 const origin = "http://127.0.0.1:3001";
 after(async () => pool.end());
+test("health validates PostgreSQL auth tables and identifies the current bearer-capable API", async () => {
+  const response = await fetch(`${apiUrl}/api/healthz`, {
+    headers: { Origin: origin },
+  });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("access-control-allow-origin"), origin);
+  assert.match(response.headers.get("cache-control")!, /no-store/);
+  assert.deepEqual(await response.json(), {
+    status: "ok",
+    service: "dealpilot-api",
+    auth: "bearer-v1",
+  });
+});
 test("CORS allows exact frontend origin and preflight, but rejects other tenants and null", async () => {
   const response = await fetch(`${apiUrl}/api/auth/login`, {
     method: "OPTIONS",

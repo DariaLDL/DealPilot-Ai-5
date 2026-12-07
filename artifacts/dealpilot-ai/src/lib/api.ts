@@ -66,6 +66,10 @@ export function rememberAccount(
   )
     throw new Error("Некорректный ответ аккаунта.");
   const token = data.sessionToken ?? session?.token ?? null;
+  if (crossOriginApi && !token)
+    throw new Error(
+      "Сервер не выдал сессию для этого сайта. Обновите backend DealPilot и проверьте настройки доступа.",
+    );
   if (token && !/^[a-f0-9]{64}$/.test(token))
     throw new Error("Некорректный ответ сессии.");
   const expiresAt = data.sessionExpiresAt
@@ -94,6 +98,15 @@ export function apiUrl(path: string) {
 }
 function connectionEvent(type: string) {
   window.dispatchEvent(new Event(type));
+}
+export class ApiConnectionError extends Error {
+  constructor(public readonly reason: "starting" | "configuration") {
+    super(
+      reason === "starting"
+        ? "Сервер ещё запускается. Попробуйте после подключения."
+        : "По адресу API получен ответ сайта вместо JSON API. Проверьте config.js и адрес backend.",
+    );
+  }
 }
 export async function apiFetch(
   input: RequestInfo | URL,
@@ -132,13 +145,20 @@ export async function apiFetch(
     });
     const json = (response.headers.get("content-type") || "").includes("json");
     if (
-      (response.ok &&
-        (response.headers.get("content-type") || "").includes("text/html")) ||
-      (response.status >= 500 && !json)
-    )
-      throw new Error("Сервер ещё запускается. Попробуйте после подключения.");
-    if (pathname !== "/api/healthz" && json)
+      response.ok &&
+      (response.headers.get("content-type") || "").includes("text/html")
+    ) {
+      const html = await response.text();
+      throw new ApiConnectionError(
+        /\brender\b/i.test(html) ? "starting" : "configuration",
+      );
+    }
+    if (response.status >= 500 && !json)
+      throw new ApiConnectionError("starting");
+    if (pathname !== "/api/healthz" && json && response.status < 500)
       connectionEvent("dealpilot:server-reached");
+    if (pathname !== "/api/healthz" && response.status >= 500)
+      connectionEvent("dealpilot:server-unavailable");
     if (
       response.status === 401 &&
       !/^\/api\/auth\/(login|register)$/.test(pathname)
